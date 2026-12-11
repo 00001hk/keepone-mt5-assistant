@@ -120,6 +120,16 @@
 
 ---
 
+## 5.5 `GET /api/auth/session` — 登录态（前端拿 email，判断是否已登录）
+
+```json
+{ "authenticated": true, "user": { "email": "a@b.com", "session": "kc_sso" } }
+```
+
+未登录：`{ "authenticated": false, "user": null }`（200，不是 401）。
+`POST /api/auth/logout` 只清 Cookie，返回 `{ok:true}`。
+**`POST /api/auth/demo-login` 仅 mock 提供**，生产不存在也不得实现（等于认证绕过）。
+
 ## 6. `POST /api/ai/hermes-route` — 多 Hermes 路由（**当前是演示实现**）
 
 ```json
