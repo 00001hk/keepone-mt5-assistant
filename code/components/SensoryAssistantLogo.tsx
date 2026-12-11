@@ -127,7 +127,7 @@ export function SensoryAssistantLogo({
       )}
 
       {/* Strictly explanatory status indicator — zero decorative particles, zero facial features */}
-      <div className="relative w-32 h-28 flex items-center justify-center">
+      <div className="relative w-32 h-32 flex items-center justify-center shrink-0">
         {isScanning && (
           <svg
             className="absolute inset-0 w-full h-full pointer-events-none animate-sensory-scan"
@@ -165,6 +165,7 @@ export function IsometricVoxelHexOne({size = 96, alert = false}: {size?: number;
       viewBox="0 0 120 120"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
+      className="shrink-0 block max-w-full"
       aria-label="KeepOne Status Indicator"
     >
       <polygon

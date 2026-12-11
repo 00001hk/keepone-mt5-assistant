@@ -54,7 +54,24 @@ interface KeepOneAppProps {
   enableLandingPreview?: boolean;
 }
 
+function detectShowQaShell(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const qs = new URLSearchParams(window.location.search);
+    if (qs.get('qa') === '1') return true;
+    if (qs.get('qa') === '0') return false;
+  } catch {
+    // ignore URL parse error
+  }
+  const viteQa = import.meta.env?.VITE_QA_SHELL;
+  if (viteQa === '1' || viteQa === 'true') return true;
+  if (viteQa === '0' || viteQa === 'false') return false;
+  const isProdBuild = Boolean(import.meta.env?.PROD) || import.meta.env?.MODE === 'production';
+  return !isProdBuild;
+}
+
 export default function KeepOneApp({enableLandingPreview = false}: KeepOneAppProps) {
+  const showQaShell = detectShowQaShell();
   const [lang, setLang] = useState<Lang>('zh');
   const [previewFrame, setPreviewFrame] = useState<PreviewFrame>('desktop');
   const [activeTab, setActiveTab] = useState<ActiveTab>('home');
@@ -296,20 +313,30 @@ export default function KeepOneApp({enableLandingPreview = false}: KeepOneAppPro
       ? effectiveStateData.distance_to_drawdown_pct.toFixed(1)
       : '—';
 
-  const frameClass =
-    previewFrame === 'mobile'
+  const isMobileQaFrame = showQaShell && previewFrame === 'mobile';
+  const frameClass = !showQaShell
+    ? 'w-full min-h-[100dvh] bg-[var(--kc-bg)] flex flex-col'
+    : isMobileQaFrame
       ? 'w-full max-w-[390px] mx-auto min-h-[844px] border-x border-[var(--kc-line)] shadow-xl bg-[var(--kc-surface)] flex flex-col'
-      : 'w-full max-w-[1440px] mx-auto min-h-screen bg-[var(--kc-surface)] flex flex-col';
+      : 'w-full max-w-[1440px] mx-auto min-h-[100dvh] bg-[var(--kc-surface)] flex flex-col';
 
-  const outerPad = previewFrame === 'mobile' ? 'px-[22px]' : 'px-6 max-w-4xl mx-auto w-full';
+  const containerWidthClass = isMobileQaFrame ? 'w-full px-4' : 'w-full max-w-[880px] mx-auto px-4 sm:px-6';
+
+  const hasRealDigest = Boolean(effectiveStateData?.offline_digest);
+  const showDemoDigest = showQaShell && qaPageState === 'demo' && !hasRealDigest;
 
   return (
-    <div className={`min-h-screen bg-[var(--kc-surface-2)] ${reducedMotionPreview ? 'force-reduced-motion' : ''}`}>
-      {/* External Studio QA & Screenshot Toolbar */}
-      <div className="bg-[var(--kc-surface)] border-b border-[var(--kc-line)] px-4 py-2 space-y-2">
-        <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2 text-[12px]">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-semibold text-[var(--kc-ink-3)] mr-1">Viewport:</span>
+    <div
+      className={`min-h-[100dvh] w-full overflow-x-hidden ${
+        showQaShell ? 'bg-[var(--kc-surface-2)]' : 'bg-[var(--kc-bg)]'
+      } ${reducedMotionPreview ? 'force-reduced-motion' : ''}`}
+    >
+      {/* External Studio QA & Screenshot Toolbar — hidden in production builds unless ?qa=1 or VITE_QA_SHELL=1 */}
+      {showQaShell && (
+        <div className="bg-[var(--kc-surface)] border-b border-[var(--kc-line)] px-4 py-2 space-y-2">
+          <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2 text-[12px]">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-semibold text-[var(--kc-ink-3)] mr-1">Viewport:</span>
             <button
               type="button"
               onClick={() => setPreviewFrame('mobile')}
@@ -469,127 +496,147 @@ export default function KeepOneApp({enableLandingPreview = false}: KeepOneAppPro
           ))}
         </div>
       </div>
+      )}
 
       {/* App Frame */}
       <div className={frameClass}>
         <header
-          className="sticky top-0 z-30 h-14 backdrop-blur border-b border-[var(--kc-line)] px-4 flex items-center justify-between gap-2 shrink-0"
+          className="sticky top-0 z-30 h-14 w-full backdrop-blur border-b border-[var(--kc-line)] shrink-0"
           style={{backgroundColor: 'var(--kc-glass-header)'}}
         >
-          <div className="flex items-center gap-2.5 min-w-0">
-            {activeTab !== 'home' ? (
-              <button
-                type="button"
-                onClick={handleBackNavigation}
-                aria-label={copy.backHomeAria}
-                className="min-w-[44px] min-h-[44px] -ml-2 flex items-center justify-center rounded-full hover:bg-[var(--kc-surface-2)] text-[var(--kc-ink)] cursor-pointer"
-              >
-                <ArrowLeft className="w-5 h-5" strokeWidth={1.75} />
-              </button>
-            ) : (
-              <IsometricVoxelHexOne size={28} alert={isUnackedRed} />
-            )}
-            <span className="text-[16px] font-bold text-[var(--kc-ink)] truncate">{copy.appName}</span>
-          </div>
+          <div className={`h-full flex items-center justify-between gap-2 ${containerWidthClass}`}>
+            <div className="flex items-center gap-2.5 min-w-0">
+              {activeTab !== 'home' ? (
+                <button
+                  type="button"
+                  onClick={handleBackNavigation}
+                  aria-label={copy.backHomeAria}
+                  className="min-w-[44px] min-h-[44px] -ml-2 flex items-center justify-center rounded-full hover:bg-[var(--kc-surface-2)] text-[var(--kc-ink)] cursor-pointer shrink-0"
+                >
+                  <ArrowLeft className="w-5 h-5" strokeWidth={1.75} />
+                </button>
+              ) : (
+                <span className="shrink-0 flex items-center">
+                  <IsometricVoxelHexOne size={28} alert={isUnackedRed} />
+                </span>
+              )}
+              <span className="text-[16px] font-bold text-[var(--kc-ink)] truncate">{copy.appName}</span>
+            </div>
 
-          <div className="flex items-center gap-1 shrink-0 relative">
-            {/* Status pill: strictly never show live when stale:true */}
-            <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[12px] font-medium ${
-                isStale
-                  ? 'bg-[var(--kc-notice-bg)] border-[var(--kc-notice-bg)] text-[var(--kc-notice-ink)]'
-                  : 'bg-[var(--kc-surface-2)] border-[var(--kc-line)] text-[var(--kc-ink-2)]'
-              }`}
-            >
+            <div className="flex items-center gap-1 shrink-0 relative">
+              {/* Status pill: strictly never show live when stale:true */}
               <span
-                className="w-2 h-2 rounded-full"
-                style={{
-                  backgroundColor: isStale
-                    ? 'var(--kc-notice-dot)'
-                    : effectiveBinding
-                      ? 'var(--kc-ok)'
-                      : 'var(--kc-ink-4)',
-                }}
-              />
-              <span>
-                {isStale ? copy.cachedSnapshot : effectiveBinding ? copy.connected : copy.unbound}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11.5px] sm:text-[12px] font-medium max-w-[130px] sm:max-w-none ${
+                  isStale
+                    ? 'bg-[var(--kc-notice-bg)] border-[var(--kc-notice-bg)] text-[var(--kc-notice-ink)]'
+                    : 'bg-[var(--kc-surface-2)] border-[var(--kc-line)] text-[var(--kc-ink-2)]'
+                }`}
+              >
+                <span
+                  className="w-2 h-2 rounded-full shrink-0"
+                  style={{
+                    backgroundColor: isStale
+                      ? 'var(--kc-notice-dot)'
+                      : effectiveBinding
+                        ? 'var(--kc-ok)'
+                        : 'var(--kc-ink-4)',
+                  }}
+                />
+                <span className="truncate">
+                  {isStale ? copy.cachedSnapshot : effectiveBinding ? copy.connected : copy.unbound}
+                </span>
               </span>
-            </span>
 
-            {effectiveAuthenticated && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('sentinel')}
-                  aria-label={copy.notificationsAria}
-                  className="relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-[var(--kc-surface-2)] text-[var(--kc-ink-2)] cursor-pointer"
+              {!effectiveAuthenticated && (
+                <select
+                  value={lang}
+                  onChange={(e) => setLang(e.target.value as Lang)}
+                  aria-label="Language selector (7 languages)"
+                  className="min-h-[36px] px-2 py-1 rounded-full border border-[var(--kc-line)] bg-[var(--kc-surface)] text-[11.5px] font-medium text-[var(--kc-ink-2)] cursor-pointer"
                 >
-                  <Bell className="w-5 h-5" strokeWidth={1.75} />
-                  {isUnackedRed && (
-                    <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[var(--kc-crit)]" />
+                  {SUPPORTED_LANGS.map((l) => (
+                    <option key={l.code} value={l.code}>
+                      {l.code.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+              )}
+
+              {effectiveAuthenticated && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('sentinel')}
+                    aria-label={copy.notificationsAria}
+                    className="relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-[var(--kc-surface-2)] text-[var(--kc-ink-2)] cursor-pointer"
+                  >
+                    <Bell className="w-5 h-5" strokeWidth={1.75} />
+                    {isUnackedRed && (
+                      <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[var(--kc-crit)]" />
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowProfileMenu((v) => !v)}
+                    aria-label={copy.accountMenuAria}
+                    aria-expanded={showProfileMenu}
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full cursor-pointer"
+                  >
+                    <span className="w-8 h-8 rounded-full bg-[var(--kc-primary-soft)] text-[var(--kc-primary-ink)] text-[13px] font-bold flex items-center justify-center">
+                      {(session.user?.email?.[0] || 'K').toUpperCase()}
+                    </span>
+                  </button>
+
+                  {showProfileMenu && (
+                    <div className="absolute right-0 top-12 w-60 m3-card-elevated rounded-[var(--kc-r-lg)] bg-[var(--kc-surface)] p-2 z-50 animate-page-enter">
+                      <div className="px-3 py-2 border-b border-[var(--kc-line-soft)] text-[12px] text-[var(--kc-ink-3)] truncate">
+                        {session.user?.email || 'kc_sso'}
+                      </div>
+                      <div className="px-3 py-2 border-b border-[var(--kc-line-soft)]">
+                        <div className="flex items-center gap-1.5 text-[11.5px] text-[var(--kc-ink-3)] mb-1.5">
+                          <Globe className="w-3.5 h-3.5" strokeWidth={1.75} />
+                          <span>Language (7)</span>
+                        </div>
+                        <div className="flex flex-wrap gap-1">
+                          {SUPPORTED_LANGS.map((l) => (
+                            <button
+                              key={l.code}
+                              type="button"
+                              onClick={() => {
+                                setLang(l.code);
+                                setShowProfileMenu(false);
+                              }}
+                              aria-label={`Select language ${l.label}`}
+                              className={`px-2 py-1 rounded-full text-[11px] font-medium cursor-pointer ${
+                                lang === l.code
+                                  ? 'bg-[var(--kc-primary)] text-[var(--kc-ink-inverse)]'
+                                  : 'bg-[var(--kc-surface-2)] text-[var(--kc-ink-2)]'
+                              }`}
+                            >
+                              {l.code.toUpperCase()}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        aria-label={copy.signOut}
+                        className="w-full min-h-[44px] px-3 rounded-[var(--kc-r-md)] hover:bg-[var(--kc-crit-bg)] flex items-center gap-2 text-[13px] text-[var(--kc-crit)] cursor-pointer mt-1"
+                      >
+                        <LogOut className="w-4 h-4" strokeWidth={1.75} />
+                        <span>{copy.signOut}</span>
+                      </button>
+                    </div>
                   )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setShowProfileMenu((v) => !v)}
-                  aria-label={copy.accountMenuAria}
-                  aria-expanded={showProfileMenu}
-                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full cursor-pointer"
-                >
-                  <span className="w-8 h-8 rounded-full bg-[var(--kc-primary-soft)] text-[var(--kc-primary-ink)] text-[13px] font-bold flex items-center justify-center">
-                    {(session.user?.email?.[0] || 'K').toUpperCase()}
-                  </span>
-                </button>
-
-                {showProfileMenu && (
-                  <div className="absolute right-0 top-12 w-60 m3-card-elevated rounded-[var(--kc-r-lg)] bg-[var(--kc-surface)] p-2 z-50 animate-page-enter">
-                    <div className="px-3 py-2 border-b border-[var(--kc-line-soft)] text-[12px] text-[var(--kc-ink-3)] truncate">
-                      {session.user?.email || 'kc_sso'}
-                    </div>
-                    <div className="px-3 py-2 border-b border-[var(--kc-line-soft)]">
-                      <div className="flex items-center gap-1.5 text-[11.5px] text-[var(--kc-ink-3)] mb-1.5">
-                        <Globe className="w-3.5 h-3.5" strokeWidth={1.75} />
-                        <span>Language (7)</span>
-                      </div>
-                      <div className="flex flex-wrap gap-1">
-                        {SUPPORTED_LANGS.map((l) => (
-                          <button
-                            key={l.code}
-                            type="button"
-                            onClick={() => {
-                              setLang(l.code);
-                              setShowProfileMenu(false);
-                            }}
-                            aria-label={`Select language ${l.label}`}
-                            className={`px-2 py-1 rounded-full text-[11px] font-medium cursor-pointer ${
-                              lang === l.code
-                                ? 'bg-[var(--kc-primary)] text-[var(--kc-ink-inverse)]'
-                                : 'bg-[var(--kc-surface-2)] text-[var(--kc-ink-2)]'
-                            }`}
-                          >
-                            {l.code.toUpperCase()}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleLogout}
-                      aria-label={copy.signOut}
-                      className="w-full min-h-[44px] px-3 rounded-[var(--kc-r-md)] hover:bg-[var(--kc-crit-bg)] flex items-center gap-2 text-[13px] text-[var(--kc-crit)] cursor-pointer mt-1"
-                    >
-                      <LogOut className="w-4 h-4" strokeWidth={1.75} />
-                      <span>{copy.signOut}</span>
-                    </button>
-                  </div>
-                )}
-              </>
-            )}
+                </>
+              )}
+            </div>
           </div>
         </header>
 
-        <main className={`flex-1 py-6 ${outerPad}`}>
+        <main className={`flex-1 py-5 flex flex-col ${containerWidthClass}`}>
           {activeTab === 'catalog' ? (
             <ComponentCatalogView lang={lang} />
           ) : activeTab === 'architecture' ? (
@@ -689,57 +736,70 @@ export default function KeepOneApp({enableLandingPreview = false}: KeepOneAppPro
               </div>
             </div>
           ) : (
-            <div className="space-y-4 animate-page-enter">
-              <SensoryAssistantLogo
-                visualState={visualState}
-                riskLevel={effectiveStateData?.risk_level || 'GREEN'}
-                size={108}
-                compact={compactLogo}
-                onToggleCompact={() => setCompactLogo((v) => !v)}
-                lang={lang}
-              />
+            <div className="flex-1 flex flex-col justify-between gap-5 animate-page-enter">
+              <div className="space-y-4">
+                <SensoryAssistantLogo
+                  visualState={visualState}
+                  riskLevel={effectiveStateData?.risk_level || 'GREEN'}
+                  size={104}
+                  compact={compactLogo}
+                  onToggleCompact={() => setCompactLogo((v) => !v)}
+                  lang={lang}
+                />
 
-              {effectiveError && (
-                <div className="m3-card rounded-[var(--kc-r-lg)] p-4 bg-[var(--kc-crit-bg)]/60 border-[var(--kc-crit)]/30 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 text-[13px] text-[var(--kc-crit)]">
-                    <AlertTriangle className="w-4 h-4 shrink-0" strokeWidth={1.75} />
-                    <span>{effectiveError}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setQaPageState('normal');
-                      loadBindingAndState(forceProfile);
-                    }}
-                    aria-label={copy.retry}
-                    className="min-h-[44px] px-3.5 rounded-[var(--kc-r-md)] bg-[var(--kc-crit)] text-[var(--kc-ink-inverse)] text-[12.5px] font-medium inline-flex items-center gap-1 cursor-pointer shrink-0"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5" strokeWidth={1.75} />
-                    <span>{copy.retry}</span>
-                  </button>
-                </div>
-              )}
-
-              {/* S5 Offline Digest Banner */}
-              {effectiveBinding && showOfflineDigest && !effectiveError && (
-                <div className="m3-card rounded-[var(--kc-r-lg)] px-4 py-3 bg-[var(--kc-surface-2)] flex items-center justify-between gap-3">
-                  <div className="flex items-start gap-2.5 min-w-0">
-                    <Clock className="w-4 h-4 text-[var(--kc-primary)] shrink-0 mt-0.5" strokeWidth={1.75} />
-                    <div className="text-[12.5px] text-[var(--kc-ink-2)] leading-snug">
-                      <span className="font-semibold text-[var(--kc-ink)]">{copy.digestTitle}</span>
-                      {effectiveStateData?.risk_level === 'RED' ? copy.digestRed : copy.digestSafe}
+                {effectiveError && (
+                  <div className="m3-card rounded-[var(--kc-r-lg)] p-4 bg-[var(--kc-crit-bg)]/60 border-[var(--kc-crit)]/30 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 text-[13px] text-[var(--kc-crit)]">
+                      <AlertTriangle className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                      <span>{effectiveError}</span>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQaPageState('normal');
+                        loadBindingAndState(forceProfile);
+                      }}
+                      aria-label={copy.retry}
+                      className="min-h-[44px] px-3.5 rounded-[var(--kc-r-md)] bg-[var(--kc-crit)] text-[var(--kc-ink-inverse)] text-[12.5px] font-medium inline-flex items-center gap-1 cursor-pointer shrink-0"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" strokeWidth={1.75} />
+                      <span>{copy.retry}</span>
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowOfflineDigest(false)}
-                    aria-label="Dismiss digest"
-                    className="min-w-[44px] min-h-[44px] -my-1.5 -mr-2 flex items-center justify-center rounded-full hover:bg-[var(--kc-line-soft)] text-[var(--kc-ink-3)] cursor-pointer shrink-0"
-                  >
-                    <X className="w-4 h-4" strokeWidth={1.75} />
-                  </button>
-                </div>
-              )}
+                )}
+
+                {/* S5 Offline Digest Banner — ONLY rendered when real backend history exists or explicit QA demo state (explicitly labeled Demo) */}
+                {effectiveBinding && showOfflineDigest && !effectiveError && (hasRealDigest || showDemoDigest) && (
+                  <div className="m3-card rounded-[var(--kc-r-lg)] px-4 py-3 bg-[var(--kc-surface-2)] flex items-center justify-between gap-3">
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <Clock className="w-4 h-4 text-[var(--kc-primary)] shrink-0 mt-0.5" strokeWidth={1.75} />
+                      <div className="text-[12.5px] text-[var(--kc-ink-2)] leading-snug">
+                        <span className="font-semibold text-[var(--kc-ink)]">{copy.digestTitle}</span>
+                        {hasRealDigest && effectiveStateData?.offline_digest ? (
+                          <span>
+                            {effectiveStateData.offline_digest.days}d · {effectiveStateData.offline_digest.red_alerts} red ·{' '}
+                            {formatSignedCurrency(-Math.abs(effectiveStateData.offline_digest.max_floating_loss), currency)}
+                          </span>
+                        ) : (
+                          <>
+                            <span>{effectiveStateData?.risk_level === 'RED' ? copy.digestRed : copy.digestSafe}</span>
+                            <span className="ml-1.5 inline-block px-1.5 py-0.5 rounded bg-[var(--kc-notice-bg)] text-[var(--kc-notice-ink)] text-[11px] font-semibold">
+                              {copy.demoBadge}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowOfflineDigest(false)}
+                      aria-label="Dismiss digest"
+                      className="min-w-[44px] min-h-[44px] -my-1.5 -mr-2 flex items-center justify-center rounded-full hover:bg-[var(--kc-line-soft)] text-[var(--kc-ink-3)] cursor-pointer shrink-0"
+                    >
+                      <X className="w-4 h-4" strokeWidth={1.75} />
+                    </button>
+                  </div>
+                )}
 
               {/* Account Strip */}
               {effectiveBinding ? (
@@ -885,6 +945,7 @@ export default function KeepOneApp({enableLandingPreview = false}: KeepOneAppPro
                     )}
                   </div>
                 </button>
+                </div>
               </div>
 
               <HermesBottomBar
@@ -945,27 +1006,29 @@ export default function KeepOneApp({enableLandingPreview = false}: KeepOneAppPro
                 <div className="typo-caption mt-0.5">{effectiveBinding.server} · readonly</div>
               </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setActivePersonaSlot('family_demo');
-                  setShowAccountSwitcher(false);
-                }}
-                aria-label="Select family watch account demo 88029104"
-                className={`w-full rounded-[var(--kc-r-lg)] p-3.5 text-left border transition-colors cursor-pointer ${
-                  activePersonaSlot === 'family_demo'
-                    ? 'bg-[var(--kc-primary-soft)] border-[var(--kc-primary)]'
-                    : 'bg-[var(--kc-surface)] border-[var(--kc-line)] hover:bg-[var(--kc-surface-2)]'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-[14px] text-[var(--kc-ink)]">88029104</span>
-                  <span className="px-2 py-0.5 rounded-full bg-[var(--kc-notice-bg)] text-[var(--kc-notice-ink)] text-[11px] font-semibold">
-                    {copy.demoBadge}
-                  </span>
-                </div>
-                <div className="typo-caption mt-0.5">ICMarketsSC-Demo</div>
-              </button>
+              {(showQaShell || mockAllowed) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActivePersonaSlot('family_demo');
+                    setShowAccountSwitcher(false);
+                  }}
+                  aria-label="Select family watch account demo 88029104"
+                  className={`w-full rounded-[var(--kc-r-lg)] p-3.5 text-left border transition-colors cursor-pointer ${
+                    activePersonaSlot === 'family_demo'
+                      ? 'bg-[var(--kc-primary-soft)] border-[var(--kc-primary)]'
+                      : 'bg-[var(--kc-surface)] border-[var(--kc-line)] hover:bg-[var(--kc-surface-2)]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-[14px] text-[var(--kc-ink)]">88029104</span>
+                    <span className="px-2 py-0.5 rounded-full bg-[var(--kc-notice-bg)] text-[var(--kc-notice-ink)] text-[11px] font-semibold">
+                      {copy.demoBadge}
+                    </span>
+                  </div>
+                  <div className="typo-caption mt-0.5">ICMarketsSC-Demo</div>
+                </button>
+              )}
             </div>
 
             <div className="pt-2 border-t border-[var(--kc-line-soft)] flex items-center justify-between gap-2">

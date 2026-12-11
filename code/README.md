@@ -5,8 +5,10 @@
 ```bash
 cd mt5-assistant/code
 npm install
-npm run lint     # tsc --noEmit
-npm run build    # 生成 dist/index.html + 单文件可直开 dist/preview.html
+npm run lint          # tsc --noEmit
+npm run build:app     # 纯生产构建（dist/ 无 QA 工具栏与设备框，部署线上用；加 ?qa=1 可按需开启）
+npm run build:preview # 仅生成带 QA 壳的单文件评审产物 dist/preview.html
+npm run build         # 同时产出纯生产 dist/ + 评审用 dist/preview.html
 ```
 
 ## 2. 联调 API Base 与同源代理说明（防跨域凭证报错）
