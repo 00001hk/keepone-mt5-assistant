@@ -98,7 +98,7 @@ export function HermesBottomBar({lang, onScanningChange, onJumpToBindWithNotice}
   };
 
   return (
-    <div className="sticky bottom-0 z-20 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] bg-gradient-to-t from-[var(--kc-bg)] via-[var(--kc-bg)] to-transparent">
+    <div className="sticky bottom-0 z-20 -mx-4 px-4 sm:mx-0 sm:px-0 pt-4 pb-[calc(12px+env(safe-area-inset-bottom))] bg-gradient-to-t from-[var(--kc-bg)] via-[var(--kc-bg)] to-transparent">
       {expanded && messages.length > 0 && (
         <div className="mb-3 m3-card-elevated rounded-[var(--kc-r-xl)] p-4 h-[52vh] max-h-[60vh] flex flex-col bg-[var(--kc-surface)] animate-page-enter">
           <div className="flex items-center justify-between border-b border-[var(--kc-line-soft)] pb-2.5 mb-3 shrink-0">

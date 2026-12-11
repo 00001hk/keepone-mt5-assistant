@@ -84,6 +84,11 @@ export interface Mt5StateResponse {
   code?: string;
   single_trade_sl_limit?: number;
   dynamic_tp_target?: number;
+  offline_digest?: {
+    days: number;
+    red_alerts: number;
+    max_floating_loss: number;
+  } | null;
 }
 
 export interface Mt5UnbindResponse {

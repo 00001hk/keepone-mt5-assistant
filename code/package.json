@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/make-preview.mjs",
+    "build:app": "vite build",
+    "build:preview": "VITE_QA_SHELL=1 vite build --outDir dist-preview --emptyOutDir && node scripts/make-preview.mjs",
+    "build": "npm run build:app && npm run build:preview",
     "preview": "vite preview",
     "lint": "tsc --noEmit"
   },

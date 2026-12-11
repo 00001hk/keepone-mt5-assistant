@@ -15,12 +15,12 @@
 
 ## 2. 本轮构建与代码清单（全部在 `code/` 内）
 
-- `code/package.json`、`tsconfig.json`、`tailwind.config.js`、`vite.config.ts`、`index.html`、`src/main.tsx`、`src/standalone.css`、`scripts/make-preview.mjs`：完整独立构建配置与单文件可直开产物 `dist/preview.html`。
+- `code/package.json`、`tsconfig.json`、`tailwind.config.js`、`vite.config.ts`、`index.html`、`src/main.tsx`、`src/standalone.css`、`scripts/make-preview.mjs`：区分生产构建 `npm run build:app`（`dist/index.html` + `assets/`，无 QA 壳与设备框）与评审预览 `npm run build:preview`（`dist/preview.html`，保留 QA 工具栏）。
 - `code/styles/tokens.css`：设计令牌唯一真相源（`--kc-*` CSS 变量 + 5 档字号 + 3 档阴影 + `@media (prefers-reduced-motion: reduce)` + `:focus-visible`）；业务 `.tsx/.ts` 文件零硬编码 `#HEX`。
 - `code/i18n.ts`：完整 7 语支持（`zh / en / ja / ko / vi / th / es`），含货币格式化与标准负号 `U+2212` (`−`)。
-- `code/types.ts`：对齐 `docs/api-contract.md`（含 `positions.list[]` 可选 `sl/tp`、`currency` 及错误码映射）。
+- `code/types.ts`：对齐 `docs/api-contract.md`（含 `positions.list[]` 可选 `sl/tp`、`currency`、`offline_digest` 及错误码映射）。
 - `code/mt5AndHermesClient.ts`：统一 API 客户端（25s 超时、429 `Retry-After`、7 语错误定位、`credentials: "include"`、`GET /api/mt5/state?detail=1`、`§5.5` 真 `kc_sso` 会话接口 + 仅本地预览白名单 `mockDemoLogin`）。
-- `code/KeepOneApp.tsx`：56px 顶栏（7 语切换 + `stale` 禁显实时）、真 `kc_sso` 登录入口（mock-only `demo-login`）、首页双卡 + S5 离线摘要、20 秒最小间隔 `detail=1` 冷却同步、顶部 390×844 / 1440 / 五态 / 8 状态 / `reduced-motion` QA 切换条。
+- `code/KeepOneApp.tsx`：56px 顶栏（7 语切换 + `stale` 禁显实时）、真 `kc_sso` 登录入口（mock-only `demo-login`）；生产模式默认隐藏 QA 工具栏与模拟设备框（仅非 PROD / `VITE_QA_SHELL=1` / `?qa=1` 开启），手机满宽 `min-h-[100dvh]`、桌面 `max-w-[880px]` 居中；S5 离线摘要在无真实历史时默认隐藏（仅 QA `demo` 态显示且标注「演示」）。
 - `code/components/SensoryAssistantLogo.tsx`：四色等轴测六边形状态指示器（仅 `--kc-g-*` / `--kc-*` 令牌）。
 - `code/components/BindingWizard.tsx`：三步只读绑定 + `aria-describedby` / `aria-invalid` 就近标红报错 + 7 语说明。
 - `code/components/RiskSentinelView.tsx`：三色风险哨兵 + 未确认红警三要素全屏 + **真实 `GET /api/mt5/state?detail=1` 逐笔持仓列表（20 秒冷却刷新）** + 桌边哨兵模式 + 手机强提醒推送锁态。
