@@ -26,7 +26,7 @@ class StatusPill extends StatelessWidget {
         : (isBound ? strings.connected : strings.unbound);
 
     return Container(
-      constraints: const BoxConstraints(maxWidth: 148),
+      constraints: const BoxConstraints(maxWidth: 124),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: bgColor,

@@ -435,27 +435,36 @@ class _SentinelHeroCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Text(s.riskSentinel, style: t.cardTitle),
-                  const SizedBox(width: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: badgeBg,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      badgeText,
-                      style: t.caption.copyWith(
-                        color: accentColor,
-                        fontWeight: FontWeight.w700,
-                      ),
+                  Expanded(
+                    child: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        Text(s.riskSentinel, style: t.cardTitle),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: badgeBg,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            badgeText,
+                            style: t.caption.copyWith(
+                              color: accentColor,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 8),
                   SensoryLogoMark(
                     visualState: visualState,
                     riskLevel: state.riskLevel,
@@ -516,27 +525,35 @@ class _DailyReviewSummaryCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Text(s.dailyReview, style: t.cardTitle),
-                  const SizedBox(width: 8),
-                  if (showDemo)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: t.noticeBg,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        s.demoBadge,
-                        style: t.caption.copyWith(
-                          color: t.noticeInk,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                  Expanded(
+                    child: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        Text(s.dailyReview, style: t.cardTitle),
+                        if (showDemo)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: t.noticeBg,
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              s.demoBadge,
+                              style: t.caption.copyWith(
+                                color: t.noticeInk,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
-                  const Spacer(),
+                  ),
+                  const SizedBox(width: 8),
                   Icon(Icons.chevron_right_rounded, color: t.ink3),
                 ],
               ),

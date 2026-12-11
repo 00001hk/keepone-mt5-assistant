@@ -211,7 +211,15 @@ void main() {
     await tester.pumpWidget(KeepOneMt5App(controller: ctrl));
     await tester.pump();
 
-    final s = KcStrings.of(KcLang.en);
+    final s = KcStrings.of(ctrl.effectiveLang);
+    expect(find.text(s.redAckBtn), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.home_outlined));
+    await tester.pump();
+    expect(find.text(s.redBackTitle), findsOneWidget);
+
+    await tester.tap(find.text(s.redBackStay));
+    await tester.pump();
     expect(find.text(s.redAckBtn), findsOneWidget);
 
     await tester.tap(find.text(s.redAckBtn));
@@ -242,7 +250,7 @@ void main() {
     await tester.pumpWidget(KeepOneMt5App(controller: ctrl));
     await tester.pump();
 
-    final s = KcStrings.of(KcLang.en);
+    final s = KcStrings.of(ctrl.effectiveLang);
     expect(find.textContaining(s.staleBannerPrefix), findsOneWidget);
     expect(find.text(s.positionsNullHint), findsOneWidget);
     expect(find.text(s.positionsEmpty), findsNothing);
@@ -264,12 +272,18 @@ void main() {
     await tester.pumpWidget(KeepOneMt5App(controller: ctrl));
     await tester.pump();
 
-    final s = KcStrings.of(KcLang.en);
+    final s = KcStrings.of(ctrl.effectiveLang);
     final fields = find.byType(TextField);
     await tester.enterText(fields.at(0), 'FTMO-Demo');
     await tester.enterText(fields.at(1), '8812345');
     await tester.enterText(fields.at(2), 'master_pwd');
+    await tester.ensureVisible(find.text(s.testLink));
+    await tester.pump();
     await tester.tap(find.text(s.testLink));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    await tester.drag(find.byType(ListView), const Offset(0, 400));
     await tester.pump();
 
     expect(find.text(s.whereGuide), findsOneWidget);

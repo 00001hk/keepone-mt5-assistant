@@ -259,8 +259,8 @@ class _BindScreenState extends State<BindScreen> {
                     children: [
                       Icon(Icons.verified_user_outlined, color: t.ok),
                       const SizedBox(width: 8),
-                      Text(s.connected, style: t.cardTitle),
-                      const Spacer(),
+                      Expanded(child: Text(s.connected, style: t.cardTitle)),
+                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 10,
@@ -356,11 +356,13 @@ class _BindScreenState extends State<BindScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        s.whatIsReadonly,
-                        style: t.caption.copyWith(
-                          color: t.primaryInk,
-                          fontWeight: FontWeight.w700,
+                      Flexible(
+                        child: Text(
+                          s.whatIsReadonly,
+                          style: t.caption.copyWith(
+                            color: t.primaryInk,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 4),

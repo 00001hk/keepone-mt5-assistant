@@ -8,10 +8,10 @@
 
 ```bash
 cd mt5-assistant/app
-flutter pub get && flutter analyze && flutter test && flutter build apk --release --dart-define=API_BASE=https://keepone.win
+flutter pub get && flutter analyze && flutter test && flutter build apk --release --split-per-abi --dart-define=API_BASE=https://keepone.win
 ```
 
-产物路径：`build/app/outputs/flutter-apk/app-release.apk`。
+产物路径：`build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`（约 18–20MB；若仅打 arm64 单包可传 `--target-platform android-arm64`）。
 
 ### 联调参数（`--dart-define`）
 

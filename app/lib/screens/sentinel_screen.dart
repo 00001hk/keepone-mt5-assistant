@@ -291,9 +291,13 @@ class _PositionsCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
               children: [
-                Expanded(child: Text(s.positionsTitle, style: t.cardTitle)),
+                Text(s.positionsTitle, style: t.cardTitle),
                 OutlinedButton(
                   onPressed: (cooldownSec > 0 || loading) ? null : onFetchDetail,
                   child: Text(
@@ -357,7 +361,10 @@ class _PositionRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 4,
                 children: [
                   Text(
                     item.symbol,
@@ -366,7 +373,6 @@ class _PositionRow extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 6,
@@ -385,7 +391,6 @@ class _PositionRow extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 6),
                   Text(
                     '${item.lots.toStringAsFixed(2)} lot',
                     style: t.caption,
@@ -481,57 +486,70 @@ class _RedAlertViewState extends State<_RedAlertView>
         );
       },
       child: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
+        child: Column(
           children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: t.critPress,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  s.highRiskAlertBadge,
-                  style: t.caption.copyWith(
-                    color: t.alertInk,
-                    fontWeight: FontWeight.w700,
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: t.critPress,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        s.highRiskAlertBadge,
+                        style: t.caption.copyWith(
+                          color: t.alertInk,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 16),
+                  _AlertBlock(
+                    title: s.redStep1,
+                    body: floatingFmt,
+                    isHero: true,
+                  ),
+                  const SizedBox(height: 12),
+                  _AlertBlock(
+                    title: s.redStep2,
+                    body: '${s.drawdownLabel}: $ddText · $distText',
+                  ),
+                  const SizedBox(height: 12),
+                  _AlertBlock(
+                    title: s.redStep3,
+                    body: s.redNextAdvice,
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 16),
-            _AlertBlock(
-              title: s.redStep1,
-              body: floatingFmt,
-              isHero: true,
-            ),
-            const SizedBox(height: 12),
-            _AlertBlock(
-              title: s.redStep2,
-              body: '${s.drawdownLabel}: $ddText · $distText',
-            ),
-            const SizedBox(height: 12),
-            _AlertBlock(
-              title: s.redStep3,
-              body: s.redNextAdvice,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              s.redAckNote,
-              style: t.caption.copyWith(color: t.alertInkSoft),
-            ),
-            const SizedBox(height: 14),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: t.crit,
-                  foregroundColor: t.inkInverse,
-                ),
-                onPressed: widget.onAcknowledge,
-                child: Text(s.redAckBtn),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    s.redAckNote,
+                    style: t.caption.copyWith(color: t.alertInkSoft),
+                  ),
+                  const SizedBox(height: 10),
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: t.crit,
+                      foregroundColor: t.inkInverse,
+                    ),
+                    onPressed: widget.onAcknowledge,
+                    child: Text(s.redAckBtn),
+                  ),
+                ],
               ),
             ),
           ],

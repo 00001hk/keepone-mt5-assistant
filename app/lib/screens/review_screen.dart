@@ -61,10 +61,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(16),
         children: [
-          Row(
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 10,
+            runSpacing: 6,
             children: [
               Text(s.dailyReview, style: t.cardTitle.copyWith(fontSize: 20)),
-              const SizedBox(width: 10),
               if (review?.demo ?? true)
                 Container(
                   padding: const EdgeInsets.symmetric(

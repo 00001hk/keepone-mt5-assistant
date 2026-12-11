@@ -1,4 +1,3 @@
-import 'dart:ui' show FontFeature;
 import 'package:flutter/material.dart';
 
 /// Single source of truth for all colors, typography tiers, radii, spacing, and motion durations.
