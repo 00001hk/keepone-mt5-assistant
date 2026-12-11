@@ -11,9 +11,9 @@
 
 ```text
 KeepOne MT5 只读助理（Root Shell · 无底部多 Tab 栏）
-├── [Unauthenticated] 登录引导页（Mock kc_sso 会话入口）
+├── [Unauthenticated] 登录引导页（真 kc_sso 会话入口；mock demo-login 仅限本地预览）
 ├── [L1 · Home] 概览首页（3 秒安全确认核心屏）
-│   ├── 顶部状态栏（56px）：品牌点阵 + 账户连接状态（stale 时显"快照·非实时"，绝不写"实时"）+ 风险铃铛 + 头像菜单（中英切换 / 退出）
+│   ├── 顶部状态栏（56px）：品牌点阵 + 账户连接状态（stale 时显"快照·非实时"，绝不写"实时"）+ 风险铃铛 + 头像菜单（7 语切换 / 退出）
 │   ├── 感官助理（Sensory Logo）：3 种状态解释性微动效（IDLE / SCANNING / ALERT_HIGH_RISK）
 │   ├── 离线期间摘要条（S5，可折叠/关闭）：错过的红线次数 + 最大浮亏时点 + 当前是否需处理
 │   ├── 单行账户条（Persona D 多账户层）：当前活跃账号 + 权益 + 「切换 / 管理」入口（底部弹出多账户切换器，区分本人与家人号）
@@ -33,7 +33,8 @@ KeepOne MT5 只读助理（Root Shell · 无底部多 Tab 栏）
 │   ├── 红色高危全屏拦截态（未确认时）：仅保留 3 件事（1. 当前浮亏 2. 红线位置 3. 下一步建议）+ 明确按钮后果说明
 │   ├── 正常 / 紫警戒 / 已确认态：320ms 过渡半圆仪表 + 人话缓冲摘要 + 三条动态阈值刻度条（全读后端字段）
 │   ├── 桌边哨兵模式（Desk Mode）：纯黑 15% 亮度大字号常亮 + 右上角退出
-│   └── 锁态卡 ×2：逐笔持仓明细（待接口）、手机强提醒推送（待证书）
+│   ├── 逐笔持仓明细（已接入 `GET /api/mt5/state?detail=1`，20s 最小间隔冷却）：展示 `positions.list[]`；`positions: null` 显式说明不等于空仓
+│   └── 锁态卡 ×1：手机强提醒推送（待证书；逐笔持仓明细已解锁上线）
 │
 └── [L2 · Review] AI 日志复盘页（默认带「演示数据」标）
     ├── 1. 今日人话核心结论（先说人话，不先抛表格）
@@ -175,7 +176,7 @@ KeepOne MT5 只读助理（Root Shell · 无底部多 Tab 栏）
 |---|---|---|---|---|---|---|---|---|
 | **Home 首页** | 未绑定引导卡（一键去 3 步绑定） | 1.2s 三块骨架微光（仅首屏） | 感官 Logo + 离线摘要 + 单行账户条 + 2 张核心卡（缓冲主显） | 顶栏胶囊改「快照·非实时」；哨兵卡附琥珀提醒条 | 页内轻量错误提示卡 + 一键重试按钮（不白屏） | 感官 Logo + 只读说明卡 + 模拟 kc_sso 登录按钮 | 复盘入口角标与子功能清晰隔离，无阻塞首页主路径 | 复盘卡右上角固定「演示」标签；多账户切换标注演示号 |
 | **Bind 绑定页** | 置顶只读安全定心卡 + 4 个券商快捷按钮 + 空表单 | 按钮禁用 + 蓝色进度条「正在连接，通常 4–10 秒…」 | 已绑定卡（号/服务器/只读权限）+ 测试延迟与余额回显 | 若上次查询过期则提示重新点「测试联通」 | 6 个错误码就近标红到对应输入框并自动聚焦；429 带倒计时 | 回退到登录引导屏，不保留本地敏感输入 | 页面底部「真实截图自动填表」保持 blur 6px 磨砂锁态 | 顶部「上传截图（演示）」按钮及回显条固定标「演示」 |
-| **Sentinel 哨兵页** | 引导卡「尚未绑定 MT5 只读账号」+ 去绑定按钮 | 刷新图标旋转 + 半圆表与刻度保持稳定占位 | 绿/紫/已确认红 320ms 平滑过渡 + 3 条动态阈值刻度 + 桌边模式 | 琥珀横幅「上次缓存快照，非实时数值」；`positions:null` 单列说明条 | 页内错误提示「暂时连不上风控服务」+ 重试按钮，保留上次数值 | 不可直达，拦截并回退至登录屏 | 底部双卡磨砂锁态：「逐笔持仓明细」「手机强提醒推送」 | Mock 三色切换条固定标「演示状态验证：绿 / 紫 / 红」 |
+| **Sentinel 哨兵页** | 引导卡「尚未绑定 MT5 只读账号」+ 去绑定按钮 | 刷新图标旋转 + 半圆表与刻度保持稳定占位 | 绿/紫/已确认红 320ms 平滑过渡 + 3 条动态阈值刻度 + `?detail=1` 逐笔持仓列表（20s 冷却）+ 桌边模式 | 琥珀横幅「上次缓存快照，非实时数值」；`positions:null` 单列说明条 | 页内错误提示「暂时连不上风控服务」+ 重试按钮，保留上次数值 | 不可直达，拦截并回退至登录屏 | 底部单卡磨砂锁态：「手机强提醒推送」 | Mock 三色切换条固定标「演示状态验证：绿 / 紫 / 红」 |
 | **Review 复盘页** | 无当日成交时提示「今日暂无已平仓记录，去看看风险哨兵」 | 内容区骨架屏加载条（不闪跳） | 结论先行卡 + 可点开情绪标签证据 + 止盈轨迹 + 4 指标 | 标注「以下为最近一次复盘缓存」 | 页内重试卡片「复盘服务暂时繁忙，点击重试」 | 不可直达，拦截并回退至登录屏 | 下半屏「逐笔时间线」blur 6px 磨砂锁 + 置灰「待开放」胶囊 | 标题旁、结论卡、每条证据明细均显式标「演示 / 演示数据」 |
 
 ---
@@ -189,7 +190,7 @@ KeepOne MT5 只读助理（Root Shell · 无底部多 Tab 栏）
 
 ---
 
-## 5. 中英文案与术语表（第二人称 · 说人话 · ≤2 行 · 禁用词零出现）
+## 5. 七语文案与术语表（第二人称 · 说人话 · ≤2 行 · 禁用词零出现）
 
 ### 5.1 核心术语表（Glossary）
 
@@ -201,21 +202,17 @@ KeepOne MT5 只读助理（Root Shell · 无底部多 Tab 栏）
 | **情绪单** | Emotional Trade | 在浮亏扩大时违背计划加仓、扛单或手动撤掉止损的交易。 |
 | **只读密码** | Read-Only (Investor) Password | 只能查看净值与持仓的投资者密码，无法下单、改单或出金。 |
 
-### 5.2 全量核心文案表（ZH / EN）
+### 5.2 七语全量核心文案表（ZH / EN / JA / KO / VI / TH / ES，对齐 `i18n.ts`）
 
-| 场景 / 位置 | 中文文案（ZH） | 英文文案（EN） |
-|---|---|---|
-| 核心定位声明 | 只提醒、不下单、不托管资金。 | Alerts only, no order placement, non-custodial. |
-| 绑定页定心标题 | 只需「只读密码」，不能下单也不能出金 | Read-Only Password Only — Cannot Trade or Withdraw |
-| 绑定连接中 | 正在连接，通常 4–10 秒… | Connecting, usually takes 4–10s... |
-| 错误 · `readonly_required` | 请填「只读（投资者）密码」，不是交易密码 | Please use the Read-Only (Investor) password, not Master password |
-| 错误 · `server_unreachable` | 连不到这个服务器，检查服务器名 | Cannot reach this server, please verify the server name |
-| 首页哨兵主语（浮亏） | 还剩 $X 缓冲 · 距红线还剩 Y 个点 | $X buffer left · Y pts to redline |
-| 首页哨兵主语（安全） | 账户安全 · 缓冲充足 | Account safe · Buffer intact |
-| 离线摘要（S5） | 离线 7 天：0 次触发红线 · 最高浮亏 −$44 · 无需处理 | 7-day digest: 0 redline alerts · Max loss -$44 · No action needed |
-| 红色页 3 要素标题 | 1. 你当前浮亏 / 2. 红线位置 / 3. 下一步建议 | 1. Your Floating Loss / 2. Redline Threshold / 3. Next Step |
-| 红色按钮后果声明 | 说明：点击下方按钮只会停止本页面闪烁与声音提醒，不会平仓或修改你的 MT5 账户。 | Note: Clicking below only silences this alert and never closes or alters your MT5 positions. |
-| 红色返回拦截弹窗 | 红色高危提醒尚未确认，直接返回首页仍会保持高危状态。 | High-risk alert is still unacknowledged; returning keeps alert active. |
-| 陈旧数据提示 | 数据为上次缓存快照，非实时数值 | Showing cached snapshot, not real-time |
-| `positions: null` 说明 | 缓存窗口内暂未拉取逐笔持仓明细，这不代表当前没有持仓。 | Per-ticket positions are omitted in this cache window (does not mean zero positions). |
-| 复盘页结论示例 | 你今天的问题不是方向看错，而是第 2 笔扛单且撤掉了止损。 | Today's loss came from holding and pulling your stop on trade #2. |
+| 场景 / 键 | 中文 (ZH) | 英文 (EN) | 日文 (JA) | 韩文 (KO) | 越南语 (VI) | 泰语 (TH) | 西班牙语 (ES) |
+|---|---|---|---|---|---|---|---|
+| 定位声明 | 只提醒、不下单、不托管资金 | Alerts only, no order placement, non-custodial | 通知専用・発注不可・資金預託なし | 알림 전용 · 주문 불가 · 자금 비보관 | Chỉ cảnh báo, không đặt lệnh, không giữ tiền | แจ้งเตือนเท่านั้น ไม่ส่งคำสั่ง ไม่ถือครองเงิน | Solo alertas, sin órdenes ni custodia |
+| 绑定定心标题 | 只需「只读密码」，不能下单也不能出金 | Read-Only Password Only — Cannot Trade or Withdraw | 閲覧専用パスワードのみ使用（取引・出金不可） | 읽기 전용 비밀번호만 입력 (주문 및 출금 불가) | Chỉ cần Mật khẩu Chỉ Đọc — Không thể đặt lệnh hoặc rút tiền | ใช้เฉพาะรหัสผ่านอ่านอย่างเดียว — เทรด/ถอนเงินไม่ได้ | Solo contraseña de lectura — No opera ni retira |
+| 绑定连接中 | 正在连接，通常 4–10 秒… | Connecting, usually takes 4–10s... | 接続中（通常 4–10 秒）... | 연결 중 (보통 4–10초)... | Đang kết nối, thường mất 4–10 giây... | กำลังเชื่อมต่อ ปกติ 4–10 วินาที... | Conectando, suele tardar 4–10 s... |
+| `readonly_required` | 请填「只读（投资者）密码」，不是交易密码 | Use Read-Only (Investor) password, not Master password | 「閲覧専用パスワード」を入力してください | 마스터가 아닌 읽기 전용 비밀번호를 입력하세요 | Nhập Mật khẩu chỉ đọc (Investor), không phải mật khẩu chính | ใช้รหัสผ่าน Investor ไม่ใช่รหัส Master | Usa contraseña de solo lectura (Inversor), no Master |
+| `server_unreachable` | 连不到这个服务器，检查服务器名 | Cannot reach this server, verify server name | サーバーに接続できません。名前を確認してください | 서버에 연결할 수 없습니다. 이름을 확인하세요 | Không thể kết nối máy chủ, kiểm tra lại tên | เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบชื่อเซิร์ฟเวอร์ | No se alcanza el servidor; verifica el nombre |
+| 缓冲主语（有浮亏） | 还剩 $X 缓冲 | $X buffer left | 残りバッファ $X | 남은 버퍼 $X | Còn đệm $X | เหลือบัฟเฟอร์ $X | Margen $X restante |
+| 红色按钮后果声明 | 点击下方按钮只会停止本页面闪烁与声音提醒，不会平仓或修改你的 MT5 账户 | Clicking below only silences this alert and never closes or alters MT5 positions | 下のボタンは警告音を止めるのみで MT5 ポジションは変更されません | 아래 버튼은 이 페이지 경고만 중지하며 MT5 포지션은 변경되지 않습니다 | Nút dưới đây chỉ tắt cảnh báo trang này, không đóng lệnh MT5 | ปุ่มนี้ปิดเฉพาะเสียง/ไฟแจ้งเตือน ไม่ปิดออเดอร์ MT5 | El botón solo silencia esta alerta y nunca modifica MT5 |
+| 陈旧数据提示 | 数据为上次缓存快照，非实时数值 | Showing cached snapshot, not real-time data | 前回のキャッシュを表示中（リアルタイムではありません） | 이전 캐시 스냅샷 표시 중 (실시간 아님) | Đang hiển thị bản lưu gần nhất, không phải trực tiếp | แสดงข้อมูลแคชล่าสุด ไม่ใช่เรียลไทม์ | Instantánea en caché, no tiempo real |
+| `positions: null` | 缓存窗口内暂未拉取逐笔持仓明细（不代表没有持仓） | Per-ticket details omitted in cache window (not zero positions) | キャッシュ期間中のため明細省略（保有ゼロではない） | 캐시 기간 중 세부 목록 생략(보유 없음 아님) | Chi tiết tạm ẩn trong đệm (không có nghĩa là không có lệnh) | ซ่อนรายละเอียดช่วงแคช (ไม่ได้แปลว่าไม่มีออเดอร์) | Detalle omitido en caché (no significa cero posiciones) |
+| 逐笔持仓拉取按钮 | 拉取逐笔明细 | Fetch Live Tickets | 明細を取得 | 세부 내역 불러오기 | Tải danh sách lệnh | ดึงรายการออเดอร์ | Consultar detalle |

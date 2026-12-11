@@ -16,7 +16,8 @@ import {
   X,
 } from 'lucide-react';
 import type {Mt5Binding, Mt5TestResponse} from '../types';
-import {getLocalizedErrorMessage, hermesApi, mt5Api, type Lang} from '../mt5AndHermesClient';
+import {formatCurrency, getCopy, type Lang} from '../i18n';
+import {getLocalizedErrorMessage, hermesApi, mt5Api} from '../mt5AndHermesClient';
 import {LockedModuleCard} from './LockedModuleCard';
 
 interface BindingWizardProps {
@@ -45,7 +46,7 @@ export function BindingWizard({
   prefillMessage,
   presetErrorCode = null,
 }: BindingWizardProps) {
-  // S1 UX: Reassurance first (read-only explained before form), broker chips -> credentials
+  const copy = getCopy(lang);
   const [selectedBroker, setSelectedBroker] = useState<string>(binding?.server || '');
   const [login, setLogin] = useState(binding?.login || '');
   const [server, setServer] = useState(binding?.server || '');
@@ -210,10 +211,7 @@ export function BindingWizard({
         if (res.extracted_credentials.server) setServer(res.extracted_credentials.server);
         setOcrNotice(res.reply_text);
       } else {
-        setOcrNotice(
-          res.reply_text ||
-            (lang === 'zh' ? '识图暂未接通，请手动填写以下三项。' : 'OCR unavailable, please fill manually.'),
-        );
+        setOcrNotice(res.reply_text);
       }
     } finally {
       setOcrBusy(false);
@@ -225,64 +223,58 @@ export function BindingWizard({
 
   return (
     <div className="space-y-4 animate-page-enter">
-      {/* S1 Security Reassurance First: Explain Read-Only Password BEFORE asking for input */}
-      <div className="m3-card rounded-[16px] p-4 bg-[#F8F9FA] space-y-2">
+      {/* S1 Security Reassurance First */}
+      <div className="m3-card rounded-[var(--kc-r-lg)] p-4 bg-[var(--kc-surface-2)] space-y-2">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-start gap-2.5">
-            <ShieldCheck className="w-5 h-5 text-[#188038] shrink-0 mt-0.5" strokeWidth={1.75} />
+            <ShieldCheck className="w-5 h-5 text-[var(--kc-ok)] shrink-0 mt-0.5" strokeWidth={1.75} />
             <div>
-              <div className="typo-card-title text-[#0F1319]">
-                {lang === 'zh' ? '只需「只读密码」，不能下单也不能出金' : 'Read-Only Password Only — Cannot Trade or Withdraw'}
-              </div>
-              <p className="typo-caption mt-0.5">
-                {lang === 'zh'
-                  ? '准备三项即可完成：券商服务器 + MT5 账号 + 投资者只读密码（60 秒内完成）。'
-                  : 'Prepare 3 items: Broker server, MT5 login, and investor read-only password.'}
-              </p>
+              <div className="typo-card-title text-[var(--kc-ink)]">{copy.readonlyTitle}</div>
+              <p className="typo-caption mt-0.5">{copy.readonlySub}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setShowGuideCollapse((v) => !v)}
-            className="min-h-[44px] px-2.5 text-[12px] text-[#1A73E8] inline-flex items-center gap-1 shrink-0 cursor-pointer"
+            aria-expanded={showGuideCollapse}
+            aria-label={copy.whereToFind}
+            className="min-h-[44px] px-2.5 text-[12px] text-[var(--kc-primary)] inline-flex items-center gap-1 shrink-0 cursor-pointer"
           >
-            <span>{lang === 'zh' ? '在哪里找？' : 'Where?'}</span>
-            {showGuideCollapse ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            <span>{copy.whereToFind}</span>
+            {showGuideCollapse ? <ChevronUp className="w-4 h-4" strokeWidth={1.75} /> : <ChevronDown className="w-4 h-4" strokeWidth={1.75} />}
           </button>
         </div>
 
         {showGuideCollapse && (
-          <div className="pt-2 border-t border-[#DADCE0] text-[12.5px] text-[#3B4452] leading-relaxed">
-            {lang === 'zh'
-              ? '打开券商开户邮件或 MT5 客户端「设置 → 账户信息」，找到标注为 Investor / Read-Only 的只读密码；切勿填写 Master 交易密码。'
-              : 'Find the Investor / Read-Only password in your broker welcome email or MT5 account details. Never enter your Master trading password.'}
+          <div className="pt-2 border-t border-[var(--kc-line)] text-[12.5px] text-[var(--kc-ink-2)] leading-relaxed">
+            {copy.whereGuide}
           </div>
         )}
       </div>
 
       {/* Step bar 1-2-3 */}
-      <div className="m3-card rounded-[16px] p-3">
+      <div className="m3-card rounded-[var(--kc-r-lg)] p-3">
         <div className="grid grid-cols-3 gap-2">
           {[
-            {n: 1, zh: '1. 选券商与账号', en: '1. Broker & Login'},
-            {n: 2, zh: '2. 测试联通', en: '2. Test Link'},
-            {n: 3, zh: '3. 确认绑定', en: '3. Confirm'},
+            {n: 1, label: `1. ${copy.brokerPresetsLabel.split('（')[0].split('(')[0]}`},
+            {n: 2, label: `2. ${copy.testLink}`},
+            {n: 3, label: `3. ${copy.confirmBind}`},
           ].map((s) => {
             const completed = (s.n === 1 && testResult?.ok) || (s.n === 2 && testResult?.ok) || Boolean(binding);
             const active = currentStep === s.n && !completed;
             return (
               <div
                 key={s.n}
-                className={`rounded-[12px] px-2.5 py-2 text-[12.5px] font-medium flex items-center justify-center gap-1.5 border transition-colors ${
+                className={`rounded-[var(--kc-r-md)] px-2.5 py-2 text-[12.5px] font-medium flex items-center justify-center gap-1.5 border transition-colors ${
                   active
-                    ? 'bg-[#1A73E8] border-[#1A73E8] text-white'
+                    ? 'bg-[var(--kc-primary)] border-[var(--kc-primary)] text-[var(--kc-ink-inverse)]'
                     : completed
-                      ? 'bg-[#E8F0FE] border-[#1A73E8]/30 text-[#1967D2]'
-                      : 'bg-[#F8F9FA] border-[#DADCE0] text-[#6B7684]'
+                      ? 'bg-[var(--kc-primary-soft)] border-[var(--kc-primary)]/30 text-[var(--kc-primary-ink)]'
+                      : 'bg-[var(--kc-surface-2)] border-[var(--kc-line)] text-[var(--kc-ink-3)]'
                 }`}
               >
                 {completed && <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />}
-                <span className="truncate">{lang === 'zh' ? s.zh : s.en}</span>
+                <span className="truncate">{s.label}</span>
               </div>
             );
           })}
@@ -291,42 +283,42 @@ export function BindingWizard({
 
       {/* Bound account card */}
       {binding && (
-        <div className="m3-card rounded-[16px] p-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-[#E6F4EA] text-[#188038] flex items-center justify-center shrink-0">
+        <div className="m3-card rounded-[var(--kc-r-lg)] p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-full bg-[var(--kc-ok-bg)] text-[var(--kc-ok)] flex items-center justify-center shrink-0">
               <ShieldCheck className="w-5 h-5" strokeWidth={1.75} />
             </div>
-            <div>
-              <div className="typo-card-title text-[#0F1319]">
+            <div className="min-w-0">
+              <div className="typo-card-title text-[var(--kc-ink)] truncate">
                 {binding.login} · {binding.server}
               </div>
               <div className="typo-caption">
-                {lang === 'zh' ? '只读权限已绑定' : 'Read-only bound'} · {new Date(binding.bound_at).toLocaleString()}
+                readonly · {new Date(binding.bound_at).toLocaleString()}
               </div>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setShowUnbindModal(true)}
-            className="min-h-[44px] inline-flex items-center gap-1.5 px-4 rounded-full text-[13px] font-medium text-[#D93025] bg-white border border-[#DADCE0] hover:bg-red-50 transition-colors cursor-pointer m3-press"
+            aria-label={copy.unbindBtn}
+            className="min-h-[44px] inline-flex items-center gap-1.5 px-4 rounded-full text-[13px] font-medium text-[var(--kc-crit)] bg-[var(--kc-surface)] border border-[var(--kc-line)] hover:bg-[var(--kc-crit-bg)] transition-colors cursor-pointer m3-press"
           >
             <Trash2 className="w-4 h-4" strokeWidth={1.75} />
-            <span>{lang === 'zh' ? '解绑账号' : 'Unbind'}</span>
+            <span>{copy.unbindBtn}</span>
           </button>
         </div>
       )}
 
-      {/* Main Binding Form: Step 1 (Broker preset chips -> Login -> Readonly Password) */}
-      <div className="m3-card rounded-[20px] p-5 space-y-4">
+      {/* Main Binding Form */}
+      <div className="m3-card rounded-[var(--kc-r-xl)] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="typo-card-title text-[#0F1319]">
-            {lang === 'zh' ? '选择券商并填写只读凭据' : 'Select Broker & Enter Credentials'}
-          </h1>
+          <h1 className="typo-card-title text-[var(--kc-ink)]">{copy.bindAccount}</h1>
           <div>
             <input
               ref={fileInputRef}
               type="file"
               accept="image/*"
+              aria-label={copy.uploadScreenshotAria}
               className="hidden"
               onChange={(e) => {
                 const f = e.target.files?.[0];
@@ -338,23 +330,23 @@ export function BindingWizard({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={ocrBusy}
-              className="min-h-[44px] inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#1967D2] bg-[#E8F0FE] hover:bg-[#D2E3FC] px-3.5 rounded-full transition-colors cursor-pointer disabled:opacity-50 m3-press"
+              aria-label={`${copy.uploadScreenshotAria} (${copy.demoBadge})`}
+              className="min-h-[44px] inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[var(--kc-primary-ink)] bg-[var(--kc-primary-soft)] hover:bg-[var(--kc-primary-tint)] px-3.5 rounded-full transition-colors cursor-pointer disabled:opacity-50 m3-press"
             >
               {ocrBusy ? (
                 <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.75} />
               ) : (
                 <ImagePlus className="w-4 h-4" strokeWidth={1.75} />
               )}
-              <span>{lang === 'zh' ? '上传截图（演示）' : 'Scan Screenshot (Demo)'}</span>
+              <span>
+                {copy.uploadScreenshotAria} ({copy.demoBadge})
+              </span>
             </button>
           </div>
         </div>
 
-        {/* S1 Improvement: Quick Broker Preset Chips auto-fill server name */}
         <div>
-          <div className="text-[12.5px] font-medium text-[#3B4452] mb-2">
-            {lang === 'zh' ? '常用券商快捷选择（自动带出服务器）' : 'Quick Broker Presets (Auto-fills Server)'}
-          </div>
+          <div className="text-[12.5px] font-medium text-[var(--kc-ink-2)] mb-2">{copy.brokerPresetsLabel}</div>
           <div className="flex flex-wrap gap-2">
             {BROKER_PRESETS.map((b) => {
               const active = selectedBroker === b.server && server === b.server;
@@ -363,10 +355,11 @@ export function BindingWizard({
                   key={b.server}
                   type="button"
                   onClick={() => handleSelectBrokerPreset(b.server)}
+                  aria-label={b.label}
                   className={`min-h-[44px] px-3.5 rounded-full text-[13px] font-medium border transition-colors cursor-pointer m3-press ${
                     active
-                      ? 'bg-[#E8F0FE] border-[#1A73E8] text-[#1967D2]'
-                      : 'bg-white border-[#DADCE0] text-[#3B4452] hover:bg-[#F8F9FA]'
+                      ? 'bg-[var(--kc-primary-soft)] border-[var(--kc-primary)] text-[var(--kc-primary-ink)]'
+                      : 'bg-[var(--kc-surface)] border-[var(--kc-line)] text-[var(--kc-ink-2)] hover:bg-[var(--kc-surface-2)]'
                   }`}
                 >
                   {b.label}
@@ -377,35 +370,39 @@ export function BindingWizard({
         </div>
 
         {ocrNotice && (
-          <div className="rounded-[12px] bg-[#FEF7E0] px-3.5 py-2.5 text-[12.5px] text-[#7A5B00] flex items-center justify-between gap-2">
+          <div className="rounded-[var(--kc-r-md)] bg-[var(--kc-notice-bg)] px-3.5 py-2.5 text-[12.5px] text-[var(--kc-notice-ink)] flex items-center justify-between gap-2">
             <span>{ocrNotice}</span>
-            <span className="shrink-0 px-2 py-0.5 rounded bg-white/70 font-semibold text-[11px]">
-              {lang === 'zh' ? '演示' : 'Demo'}
+            <span className="shrink-0 px-2 py-0.5 rounded bg-[var(--kc-surface)] font-semibold text-[11px]">
+              {copy.demoBadge}
             </span>
           </div>
         )}
 
         <div>
-          <label className="block text-[12.5px] font-medium text-[#3B4452] mb-1.5">
-            {lang === 'zh' ? '交易服务器 (Server)' : 'Broker Server'}
+          <label htmlFor="mt5-server-input" className="block text-[12.5px] font-medium text-[var(--kc-ink-2)] mb-1.5">
+            {copy.serverLabel}
           </label>
           <input
+            id="mt5-server-input"
             ref={serverInputRef}
             type="text"
             value={server}
+            aria-label={copy.serverLabel}
+            aria-invalid={isServerErr}
+            aria-describedby={isServerErr && errorText ? 'err-server' : undefined}
             onChange={(e) => {
               setServer(e.target.value);
               handleFieldEdit();
             }}
-            placeholder={lang === 'zh' ? '点击上方券商或手动输入服务器名' : 'Select above or enter server name'}
-            className={`w-full h-[50px] rounded-[12px] border px-3.5 text-[14px] text-[#0F1319] placeholder:text-[#AEB6C2] outline-none transition-all ${
+            placeholder="FTMO-Demo"
+            className={`w-full h-[50px] rounded-[var(--kc-r-md)] border px-3.5 text-[14px] text-[var(--kc-ink)] placeholder:text-[var(--kc-ink-4)] outline-none transition-all ${
               isServerErr
-                ? 'border-[#D93025] ring-2 ring-[#D93025]/25'
-                : 'border-[#DADCE0] focus:border-[#1A73E8] focus:ring-2 focus:ring-[#1A73E8]'
+                ? 'border-[var(--kc-crit)] ring-2 ring-[var(--kc-crit)]/25'
+                : 'border-[var(--kc-line)] focus:border-[var(--kc-primary)] focus:ring-2 focus:ring-[var(--kc-primary)]'
             }`}
           />
           {isServerErr && errorText && (
-            <p className="mt-1.5 text-[12.5px] text-[#D93025] flex items-center gap-1.5">
+            <p id="err-server" role="alert" className="mt-1.5 text-[12.5px] text-[var(--kc-crit)] flex items-center gap-1.5">
               <AlertCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
               <span>{errorText}</span>
             </p>
@@ -413,26 +410,30 @@ export function BindingWizard({
         </div>
 
         <div>
-          <label className="block text-[12.5px] font-medium text-[#3B4452] mb-1.5">
-            {lang === 'zh' ? 'MT5 账号 (Login)' : 'MT5 Account Login'}
+          <label htmlFor="mt5-login-input" className="block text-[12.5px] font-medium text-[var(--kc-ink-2)] mb-1.5">
+            {copy.loginLabel}
           </label>
           <input
+            id="mt5-login-input"
             ref={loginInputRef}
             type="text"
             value={login}
+            aria-label={copy.loginLabel}
+            aria-invalid={isLoginErr}
+            aria-describedby={isLoginErr && errorText ? 'err-login' : undefined}
             onChange={(e) => {
               setLogin(e.target.value);
               handleFieldEdit();
             }}
-            placeholder={lang === 'zh' ? '输入你的 MT5 数字账号' : 'Enter your MT5 login ID'}
-            className={`w-full h-[50px] rounded-[12px] border px-3.5 text-[14px] text-[#0F1319] placeholder:text-[#AEB6C2] outline-none transition-all ${
+            placeholder="1515448353"
+            className={`w-full h-[50px] rounded-[var(--kc-r-md)] border px-3.5 text-[14px] text-[var(--kc-ink)] placeholder:text-[var(--kc-ink-4)] outline-none transition-all ${
               isLoginErr
-                ? 'border-[#D93025] ring-2 ring-[#D93025]/25'
-                : 'border-[#DADCE0] focus:border-[#1A73E8] focus:ring-2 focus:ring-[#1A73E8]'
+                ? 'border-[var(--kc-crit)] ring-2 ring-[var(--kc-crit)]/25'
+                : 'border-[var(--kc-line)] focus:border-[var(--kc-primary)] focus:ring-2 focus:ring-[var(--kc-primary)]'
             }`}
           />
           {isLoginErr && errorText && (
-            <p className="mt-1.5 text-[12.5px] text-[#D93025] flex items-center gap-1.5">
+            <p id="err-login" role="alert" className="mt-1.5 text-[12.5px] text-[var(--kc-crit)] flex items-center gap-1.5">
               <AlertCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
               <span>{errorText}</span>
             </p>
@@ -441,45 +442,50 @@ export function BindingWizard({
 
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label className="block text-[12.5px] font-medium text-[#3B4452]">
-              {lang === 'zh' ? '只读（投资者）密码' : 'Read-Only (Investor) Password'}
+            <label htmlFor="mt5-pwd-input" className="block text-[12.5px] font-medium text-[var(--kc-ink-2)]">
+              {copy.pwdLabel}
             </label>
             <button
               type="button"
               onClick={() => setShowReadonlyModal(true)}
-              className="min-h-[44px] inline-flex items-center gap-1 text-[12.5px] text-[#1A73E8] hover:underline cursor-pointer px-1"
+              aria-label={copy.whatIsReadonly}
+              className="min-h-[44px] inline-flex items-center gap-1 text-[12.5px] text-[var(--kc-primary)] hover:underline cursor-pointer px-1"
             >
               <HelpCircle className="w-3.5 h-3.5" strokeWidth={1.75} />
-              <span>{lang === 'zh' ? '什么是只读密码？' : 'What is investor password?'}</span>
+              <span>{copy.whatIsReadonly}</span>
             </button>
           </div>
           <div className="relative">
             <input
+              id="mt5-pwd-input"
               ref={pwdInputRef}
               type={showPassword ? 'text' : 'password'}
               value={investorPassword}
+              aria-label={copy.pwdLabel}
+              aria-invalid={isPwdErr}
+              aria-describedby={isPwdErr && errorText ? 'err-password' : undefined}
               onChange={(e) => {
                 setInvestorPassword(e.target.value);
                 handleFieldEdit();
               }}
-              placeholder={lang === 'zh' ? '请输入投资者只读密码' : 'Enter read-only investor password'}
-              className={`w-full h-[50px] rounded-[12px] border pl-3.5 pr-12 text-[14px] text-[#0F1319] placeholder:text-[#AEB6C2] outline-none transition-all ${
+              placeholder="••••••••"
+              className={`w-full h-[50px] rounded-[var(--kc-r-md)] border pl-3.5 pr-12 text-[14px] text-[var(--kc-ink)] placeholder:text-[var(--kc-ink-4)] outline-none transition-all ${
                 isPwdErr
-                  ? 'border-[#D93025] ring-2 ring-[#D93025]/25'
-                  : 'border-[#DADCE0] focus:border-[#1A73E8] focus:ring-2 focus:ring-[#1A73E8]'
+                  ? 'border-[var(--kc-crit)] ring-2 ring-[var(--kc-crit)]/25'
+                  : 'border-[var(--kc-line)] focus:border-[var(--kc-primary)] focus:ring-2 focus:ring-[var(--kc-primary)]'
               }`}
             />
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-[#6B7684] hover:text-[#0F1319] cursor-pointer"
+              className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-[var(--kc-ink-3)] hover:text-[var(--kc-ink)] cursor-pointer"
             >
               {showPassword ? <EyeOff className="w-4 h-4" strokeWidth={1.75} /> : <Eye className="w-4 h-4" strokeWidth={1.75} />}
             </button>
           </div>
           {isPwdErr && errorText && (
-            <p className="mt-1.5 text-[12.5px] text-[#D93025] flex items-center gap-1.5">
+            <p id="err-password" role="alert" className="mt-1.5 text-[12.5px] text-[var(--kc-crit)] flex items-center gap-1.5">
               <AlertCircle className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
               <span>{errorText}</span>
             </p>
@@ -487,33 +493,32 @@ export function BindingWizard({
         </div>
 
         {isGlobalErr && errorText && (
-          <div className="rounded-[12px] bg-[#FCE8E6] border border-[#D93025]/30 px-4 py-3 flex items-start gap-2 text-[13px] text-[#D93025]">
+          <div
+            role="alert"
+            className="rounded-[var(--kc-r-md)] bg-[var(--kc-crit-bg)] border border-[var(--kc-crit)]/30 px-4 py-3 flex items-start gap-2 text-[13px] text-[var(--kc-crit)]"
+          >
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.75} />
             <div>
               <div className="font-medium">{errorText}</div>
-              {retryCountdown > 0 && (
-                <div className="text-[12px] mt-0.5">
-                  {lang === 'zh' ? `请等待 ${retryCountdown} 秒后再试` : `Retry in ${retryCountdown}s`}
-                </div>
-              )}
+              {retryCountdown > 0 && <div className="text-[12px] mt-0.5 tabular-nums">{retryCountdown}s</div>}
             </div>
           </div>
         )}
 
         {testing && (
-          <div className="rounded-[12px] bg-[#E8F0FE] px-4 py-3 text-[13px] text-[#1967D2] flex items-center gap-2">
+          <div className="rounded-[var(--kc-r-md)] bg-[var(--kc-primary-soft)] px-4 py-3 text-[13px] text-[var(--kc-primary-ink)] flex items-center gap-2">
             <Loader2 className="w-4 h-4 animate-spin shrink-0" strokeWidth={1.75} />
-            <span>{lang === 'zh' ? '正在连接，通常 4–10 秒...' : 'Connecting, usually takes 4–10s...'}</span>
+            <span>{copy.connectingText}</span>
           </div>
         )}
 
         {testResult?.ok && testResult.account && (
-          <div className="rounded-[12px] bg-[#E6F4EA] border border-[#188038]/30 px-4 py-3 text-[13px] font-medium text-[#188038] flex items-center gap-2 tabular-nums">
+          <div className="rounded-[var(--kc-r-md)] bg-[var(--kc-ok-bg)] border border-[var(--kc-ok)]/30 px-4 py-3 text-[13px] font-medium text-[var(--kc-ok)] flex items-center gap-2 tabular-nums">
             <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={1.75} />
             <span>
-              {lang === 'zh'
-                ? `延迟 ${rttSeconds} s · ${testResult.account.currency} ${testResult.account.balance.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} · 持仓 ${testResult.positions?.count ?? 0} 单`
-                : `Latency ${rttSeconds} s · ${testResult.account.currency} ${testResult.account.balance.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} · ${testResult.positions?.count ?? 0} positions`}
+              {rttSeconds} s · {testResult.account.currency}{' '}
+              {formatCurrency(testResult.account.balance, testResult.account.currency)} ·{' '}
+              {testResult.positions?.count ?? 0} pos
             </span>
           </div>
         )}
@@ -523,22 +528,22 @@ export function BindingWizard({
             type="button"
             onClick={handleTest}
             disabled={testing || retryCountdown > 0 || !login.trim() || !server.trim() || !investorPassword.trim()}
-            className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 rounded-[12px] text-[14px] font-medium bg-white border border-[#1A73E8] text-[#1A73E8] hover:bg-[#E8F0FE] transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed m3-press"
+            aria-label={copy.testLink}
+            className="min-h-[44px] inline-flex items-center justify-center gap-2 px-5 rounded-[var(--kc-r-md)] text-[14px] font-medium bg-[var(--kc-surface)] border border-[var(--kc-primary)] text-[var(--kc-primary)] hover:bg-[var(--kc-primary-soft)] transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed m3-press"
           >
             {testing ? <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.75} /> : <Wifi className="w-4 h-4" strokeWidth={1.75} />}
-            <span>
-              {retryCountdown > 0 ? `${retryCountdown}s` : lang === 'zh' ? '测试联通' : 'Test Connection'}
-            </span>
+            <span>{retryCountdown > 0 ? `${retryCountdown}s` : copy.testLink}</span>
           </button>
 
           <button
             type="button"
             onClick={handleBind}
             disabled={!testResult?.ok || bindingBusy}
-            className="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 rounded-[12px] text-[14px] font-medium bg-[#1A73E8] text-white hover:bg-[#1765CC] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed m3-press"
+            aria-label={copy.confirmBind}
+            className="min-h-[44px] inline-flex items-center justify-center gap-2 px-6 rounded-[var(--kc-r-md)] text-[14px] font-medium bg-[var(--kc-primary)] text-[var(--kc-ink-inverse)] hover:bg-[var(--kc-primary-press)] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed m3-press"
           >
             {bindingBusy ? <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.75} /> : <ShieldCheck className="w-4 h-4" strokeWidth={1.75} />}
-            <span>{lang === 'zh' ? '确认绑定' : 'Confirm Bind'}</span>
+            <span>{copy.confirmBind}</span>
           </button>
         </div>
       </div>
@@ -554,32 +559,31 @@ export function BindingWizard({
       />
 
       {showReadonlyModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="m3-card-elevated rounded-[20px] max-w-md w-full p-5 space-y-3 bg-white animate-page-enter">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          style={{backgroundColor: 'var(--kc-scrim)'}}
+        >
+          <div className="m3-card-elevated rounded-[var(--kc-r-xl)] max-w-md w-full p-5 space-y-3 bg-[var(--kc-surface)] animate-page-enter">
             <div className="flex items-center justify-between">
-              <h3 className="typo-card-title text-[#0F1319]">
-                {lang === 'zh' ? '什么是只读（投资者）密码？' : 'What is the Read-Only Password?'}
-              </h3>
+              <h3 className="typo-card-title text-[var(--kc-ink)]">{copy.whatIsReadonly}</h3>
               <button
                 type="button"
                 onClick={() => setShowReadonlyModal(false)}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-[#F8F9FA] text-[#6B7684] cursor-pointer"
+                aria-label="Close modal"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-[var(--kc-surface-2)] text-[var(--kc-ink-3)] cursor-pointer"
               >
                 <X className="w-4 h-4" strokeWidth={1.75} />
               </button>
             </div>
-            <p className="typo-body text-[#3B4452]">
-              {lang === 'zh'
-                ? 'MT5 账户有两把密码：交易密码（可以下单、改单、出金）与投资者密码（只能看净值与持仓）。KeepOne 仅接收只读密码，绝无法代你下单或动用资金。'
-                : 'MT5 accounts have two passwords: Master (can trade and transfer) and Investor (view-only). KeepOne only accepts the Investor password and cannot place orders or move funds.'}
-            </p>
+            <p className="typo-body text-[var(--kc-ink-2)]">{copy.whereGuide}</p>
             <div className="pt-1 flex justify-end">
               <button
                 type="button"
                 onClick={() => setShowReadonlyModal(false)}
-                className="min-h-[44px] px-5 rounded-[12px] bg-[#1A73E8] text-white text-[14px] font-medium hover:bg-[#1765CC] cursor-pointer"
+                aria-label={copy.confirm}
+                className="min-h-[44px] px-5 rounded-[var(--kc-r-md)] bg-[var(--kc-primary)] text-[var(--kc-ink-inverse)] text-[14px] font-medium hover:bg-[var(--kc-primary-press)] cursor-pointer"
               >
-                {lang === 'zh' ? '我知道了' : 'Got it'}
+                {copy.confirm}
               </button>
             </div>
           </div>
@@ -587,31 +591,30 @@ export function BindingWizard({
       )}
 
       {showUnbindModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-          <div className="m3-card-elevated rounded-[20px] max-w-md w-full p-5 space-y-3 bg-white animate-page-enter">
-            <h3 className="typo-card-title text-[#0F1319]">
-              {lang === 'zh' ? '确认解绑当前 MT5 账号？' : 'Confirm Unbind MT5 Account?'}
-            </h3>
-            <p className="typo-body text-[#3B4452]">
-              {lang === 'zh'
-                ? '确认后将删除本机保存的只读凭据，解绑后无法继续监控风险与接收提醒。'
-                : 'Unbinding will delete locally saved read-only credentials and stop risk alerts.'}
-            </p>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          style={{backgroundColor: 'var(--kc-scrim)'}}
+        >
+          <div className="m3-card-elevated rounded-[var(--kc-r-xl)] max-w-md w-full p-5 space-y-3 bg-[var(--kc-surface)] animate-page-enter">
+            <h3 className="typo-card-title text-[var(--kc-ink)]">{copy.unbindModalTitle}</h3>
+            <p className="typo-body text-[var(--kc-ink-2)]">{copy.unbindModalBody}</p>
             <div className="pt-2 flex items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setShowUnbindModal(false)}
-                className="min-h-[44px] px-4 rounded-[12px] border border-[#DADCE0] bg-white text-[14px] font-medium text-[#3B4452] hover:bg-[#F8F9FA] cursor-pointer"
+                aria-label={copy.cancel}
+                className="min-h-[44px] px-4 rounded-[var(--kc-r-md)] border border-[var(--kc-line)] bg-[var(--kc-surface)] text-[14px] font-medium text-[var(--kc-ink-2)] hover:bg-[var(--kc-surface-2)] cursor-pointer"
               >
-                {lang === 'zh' ? '取消' : 'Cancel'}
+                {copy.cancel}
               </button>
               <button
                 type="button"
                 onClick={handleConfirmUnbind}
                 disabled={unbinding}
-                className="min-h-[44px] px-5 rounded-[12px] bg-[#D93025] text-white text-[14px] font-medium hover:bg-red-700 cursor-pointer disabled:opacity-50"
+                aria-label={copy.unbindBtn}
+                className="min-h-[44px] px-5 rounded-[var(--kc-r-md)] bg-[var(--kc-crit)] text-[var(--kc-ink-inverse)] text-[14px] font-medium hover:bg-[var(--kc-crit-press)] cursor-pointer disabled:opacity-50"
               >
-                {unbinding ? (lang === 'zh' ? '解绑中...' : 'Unbinding...') : lang === 'zh' ? '确认解绑' : 'Confirm Unbind'}
+                {copy.unbindBtn}
               </button>
             </div>
           </div>

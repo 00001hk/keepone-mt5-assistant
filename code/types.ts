@@ -13,7 +13,10 @@ export type Mt5ErrorCode =
   | "server_unreachable"
   | "timeout"
   | "rate_limited"
-  | "account_disabled";
+  | "account_disabled"
+  | "not_bound"
+  | "no_credentials"
+  | "unauthorized";
 
 export interface Mt5AccountInfo {
   balance: number;
@@ -22,9 +25,22 @@ export interface Mt5AccountInfo {
   leverage: number;
 }
 
+export interface Mt5Position {
+  ticket: number | string;
+  symbol: string;
+  side: "buy" | "sell";
+  lots: number;
+  open: number;
+  price?: number;
+  profit: number;
+  sl?: number;
+  tp?: number;
+}
+
 export interface Mt5PositionsSummary {
   count: number;
   floating: number;
+  list?: Mt5Position[];
 }
 
 export interface Mt5TestResponse {
@@ -53,27 +69,18 @@ export interface Mt5BindResponse {
   error_code?: Mt5ErrorCode | string;
 }
 
-export interface Mt5Position {
-  ticket: number | string;
-  symbol: string;
-  side: "buy" | "sell";
-  lots: number;
-  open: number;
-  price?: number;
-  profit: number;
-}
-
 export interface Mt5StateResponse {
   equity: number;
   balance: number;
   floating: number;
+  currency?: string;
   risk_score: number; // 0 - 100, calculated on server
   risk_level: RiskLevel; // GREEN <50, PURPLE 50-74, RED >=75
   stale: boolean;
   as_of: string;
   distance_to_drawdown_pct?: number;
   drawdown_pct?: number;
-  positions?: { count: number; floating: number } | null;
+  positions?: Mt5PositionsSummary | null;
   code?: string;
   single_trade_sl_limit?: number;
   dynamic_tp_target?: number;

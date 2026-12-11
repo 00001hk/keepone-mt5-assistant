@@ -1,6 +1,6 @@
 import {useState} from 'react';
-import {AlertCircle, ArrowRight, CheckCircle2, FileText, GitBranch, Layers, Languages, ShieldCheck} from 'lucide-react';
-import type {Lang} from '../mt5AndHermesClient';
+import {AlertCircle, ArrowRight, CheckCircle2, FileText, GitBranch, Languages, Layers, ShieldCheck} from 'lucide-react';
+import {getCopy, SUPPORTED_LANGS, type Lang} from '../i18n';
 
 interface ArchitectureUxViewProps {
   lang: Lang;
@@ -25,13 +25,13 @@ const SCENARIOS = [
   {
     id: 'S2',
     titleZh: 'S2 · 有持仓，浮亏扩大（−$62 / 线 −$80）',
-    titleEn: 'S2 · Floating Loss Expanding (-$62 / -$80)',
+    titleEn: 'S2 · Floating Loss Expanding (−$62 / −$80)',
     thoughtZh: '“我还剩多少缓冲？现在要打开 MT5 处理吗？”',
     thoughtEn: '“How much buffer is left? Do I need to act in MT5 right now?”',
     answersZh: ['还剩 $18 缓冲 / 距红线还剩 1.2 个点', '当前三色状态', '是否需要立刻动作'],
     answersEn: ['$18 buffer / 1.2 pts left', 'Current tri-color state', 'Whether action is needed'],
-    fixZh: '首页风险哨兵卡用 28px 主显「还剩 $X 缓冲」而非 0–100 抽象分，分数下沉到详情仪表盘。',
-    fixEn: 'Surface remaining buffer ($X) as the 28px home hero instead of abstract 0–100 score.',
+    fixZh: '首页风险哨兵卡用 26px 主显「还剩 $X 缓冲」而非 0–100 抽象分，分数下沉到详情仪表盘。',
+    fixEn: 'Surface remaining buffer ($X) as the Home hero instead of abstract 0–100 score.',
     rejectedZh: '放弃：极简纯文字版（看不到几美金缓冲）；首页堆 3 条进度条版（首屏信息过载）。',
     rejectedEn: 'Rejected: ultra-minimal text-only card and 3-bar full density card on home.',
   },
@@ -85,7 +85,7 @@ const STATE_MATRIX = [
     data: '感官 Logo + 离线摘要 + 账户条 + 2 张核心卡（缓冲主显）',
     stale: '顶栏改「快照·非实时」；附琥珀提醒条',
     error: '页内重试卡（不白屏）',
-    loggedOut: '感官 Logo + 只读声明 + 模拟登录',
+    loggedOut: '真 kc_sso 登录入口（预览保留模拟入口）',
     locked: '复盘角标隔离，不阻塞首页',
     demo: '复盘卡角标「演示」+ 切换号标注演示',
   },
@@ -96,8 +96,8 @@ const STATE_MATRIX = [
     loading: '按钮禁用 + 「通常 4–10 秒…」',
     data: '已绑定信息卡 + RTT 与净值回显',
     stale: '提示重新测试联通确认凭证',
-    error: '6 错误码锚定对应框；429 倒计时',
-    loggedOut: '回退登录引导屏',
+    error: '6 错误码 aria-describedby 锚定对应框',
+    loggedOut: '回退 kc_sso 登录引导屏',
     locked: '底部「真实 OCR 自动填表」blur 6px 锁',
     demo: '「上传截图（演示）」与回显标演示',
   },
@@ -106,11 +106,11 @@ const STATE_MATRIX = [
     pageEn: 'Sentinel',
     empty: '未绑定引导卡 + 去绑定按钮',
     loading: '刷新旋转 + 仪表占位稳态',
-    data: '320ms 三色仪表 + 3 刻度 + 桌边模式',
+    data: '320ms 三色仪表 + 3 刻度 + 真实逐笔持仓表 (?detail=1)',
     stale: '「非实时快照」横幅；positions:null 单列说明',
     error: '保留旧值 + 页内重试提示',
-    loggedOut: '回退登录引导屏',
-    locked: '底部双卡锁：逐笔持仓 / 手机强推',
+    loggedOut: '回退 kc_sso 登录引导屏',
+    locked: '底部单卡锁：手机强提醒推送（逐笔已解锁）',
     demo: 'Mock 三色切换条标注「演示状态验证」',
   },
   {
@@ -121,7 +121,7 @@ const STATE_MATRIX = [
     data: '结论先行 + 可点标签证据 + 4 KPI',
     stale: '标注「最近一次复盘缓存」',
     error: '页内错误卡 + 一键重试',
-    loggedOut: '回退登录引导屏',
+    loggedOut: '回退 kc_sso 登录引导屏',
     locked: '下半屏「逐笔时间线」磨砂锁 + 置灰胶囊',
     demo: '标题、结论、证据全显「演示 / 演示数据」',
   },
@@ -135,39 +135,29 @@ const GLOSSARY = [
   {zh: '只读密码', en: 'Investor Password', descZh: '只能查看不能下单或出金的 MT5 密码', descEn: 'View-only password; cannot trade/withdraw'},
 ];
 
-const COPY_TABLE = [
-  {loc: '核心边界', zh: '只提醒、不下单、不托管资金。', en: 'Alerts only, no order placement, non-custodial.'},
-  {loc: '绑定定心卡', zh: '只需「只读密码」，不能下单也不能出金', en: 'Read-Only Password Only — Cannot Trade or Withdraw'},
-  {loc: '首页哨兵主显', zh: '还剩 $X 缓冲 · 距红线还剩 Y 个点', en: '$X buffer left · Y pts to redline'},
-  {loc: '红色按钮声明', zh: '点击后只会停止本页闪烁与声音提醒，不会平仓或修改你的 MT5 账户。', en: 'Silences this alert only; never closes or modifies MT5 positions.'},
-  {loc: '陈旧状态提示', zh: '数据为上次缓存快照，非实时数值', en: 'Showing cached snapshot, not real-time'},
-  {loc: 'positions:null', zh: '缓存窗口内暂未拉取逐笔明细，这不代表当前没有持仓。', en: 'Per-ticket positions omitted in cache (does not mean zero positions).'},
-];
-
 export function ArchitectureUxView({lang}: ArchitectureUxViewProps) {
-  const [section, setSection] = useState<DocSection>('ia');
+  const [section, setSection] = useState<DocSection>('copy');
 
   return (
     <div className="space-y-5 animate-page-enter pb-8">
       <div>
-        <h1 className="typo-page-title text-[#0F1319]">
-          {lang === 'zh' ? 'Round 2 架构推演与文案体系' : 'Round 2 UX Architecture & Bilingual Copy'}
+        <h1 className="typo-page-title text-[var(--kc-ink)]">
+          {lang === 'zh' ? 'Round 2 架构推演与 7 语文案体系' : 'Round 2 UX Architecture & 7-Language Copy'}
         </h1>
         <p className="typo-caption mt-1">
           {lang === 'zh'
-            ? '依据 docs/architecture-ux-brief.md：3 秒读懂安不安全、还剩多少缓冲、下一步做什么（完整文档见 UX_ARCHITECTURE_AND_COPY.md）。'
-            : 'Per docs/architecture-ux-brief.md: 3-second safety clarity, remaining buffer first, next action.'}
+            ? '覆盖 zh / en / ja / ko / vi / th / es 七语言（完整文档见 UX_ARCHITECTURE_AND_COPY.md）。'
+            : 'Full 7-language copy coverage (zh/en/ja/ko/vi/th/es) and UX architecture.'}
         </p>
       </div>
 
-      {/* Sub-navigation tabs */}
       <div className="flex flex-wrap gap-2">
         {[
           {id: 'ia' as DocSection, icon: GitBranch, zh: '1. IA 与跳转路径', en: '1. IA & Navigation'},
           {id: 'scenarios' as DocSection, icon: FileText, zh: '2. 五场景推演 (S1–S5)', en: '2. 5 Scenarios'},
           {id: 'matrix' as DocSection, icon: Layers, zh: '3. 四页八状态矩阵', en: '3. 8-State Matrix'},
           {id: 'rationale' as DocSection, icon: ShieldCheck, zh: '4. 逐屏改版理由', en: '4. Rationale'},
-          {id: 'copy' as DocSection, icon: Languages, zh: '5. 术语与中英文案', en: '5. Glossary & Copy'},
+          {id: 'copy' as DocSection, icon: Languages, zh: '5. 术语与 7 语文案表', en: '5. 7-Lang Copy Table'},
         ].map((tab) => {
           const Icon = tab.icon;
           const active = section === tab.id;
@@ -176,10 +166,11 @@ export function ArchitectureUxView({lang}: ArchitectureUxViewProps) {
               key={tab.id}
               type="button"
               onClick={() => setSection(tab.id)}
+              aria-label={lang === 'zh' ? tab.zh : tab.en}
               className={`min-h-[44px] inline-flex items-center gap-1.5 px-3.5 rounded-full text-[13px] font-medium border transition-colors cursor-pointer ${
                 active
-                  ? 'bg-[#1A73E8] border-[#1A73E8] text-white'
-                  : 'bg-white border-[#DADCE0] text-[#3B4452] hover:bg-[#F8F9FA]'
+                  ? 'bg-[var(--kc-primary)] border-[var(--kc-primary)] text-[var(--kc-ink-inverse)]'
+                  : 'bg-[var(--kc-surface)] border-[var(--kc-line)] text-[var(--kc-ink-2)] hover:bg-[var(--kc-surface-2)]'
               }`}
             >
               <Icon className="w-4 h-4" strokeWidth={1.75} />
@@ -191,70 +182,36 @@ export function ArchitectureUxView({lang}: ArchitectureUxViewProps) {
 
       {section === 'ia' && (
         <div className="space-y-4">
-          <div className="m3-card rounded-[20px] p-5 space-y-3">
-            <h2 className="typo-card-title text-[#0F1319]">
-              {lang === 'zh' ? '信息架构（IA）树 · 无底部多 Tab 栏' : 'Information Architecture Tree (No Bottom Tabs)'}
+          <div className="m3-card rounded-[var(--kc-r-xl)] p-5 space-y-3">
+            <h2 className="typo-card-title text-[var(--kc-ink)]">
+              {lang === 'zh' ? '信息架构（IA）树 · Hub-and-Spoke' : 'Information Architecture Tree'}
             </h2>
-            <p className="typo-body text-[#3B4452]">
+            <p className="typo-body text-[var(--kc-ink-2)]">
               {lang === 'zh'
-                ? '产品核心是一次专注 1 个账户，因此采用 Hub-and-Spoke（1 首页 + 3 二级页），底部仅留 Hermes 胶囊提问栏避免双底栏冲突；画像 D 的多账户放在首页账户条的「切换 / 管理」抽屉弹窗，确保主界面永远不混淆账号。'
-                : 'Single-account focus uses Hub-and-Spoke (1 Home + 3 L2 screens) with Hermes capsule at bottom. Persona D multi-account switcher lives inside the Home account strip modal.'}
+                ? '1 首页 + 3 二级页，底部留给 Hermes 胶囊提问栏；画像 D 多账户切换置于首页账户条弹窗内。'
+                : '1 Home + 3 secondary pages with Hermes capsule at bottom; Persona D switcher in account strip modal.'}
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
-              <div className="rounded-[16px] bg-[#F8F9FA] border border-[#E9ECF0] p-4 space-y-2">
-                <div className="text-[13px] font-bold text-[#1967D2]">L1 · Home（3 秒确认屏）</div>
-                <ul className="text-[12.5px] text-[#3B4452] space-y-1">
-                  <li>• 56px 顶栏（stale 时显示「快照·非实时」）</li>
-                  <li>• 感官助理（仅解释性微动效，无粒子）</li>
-                  <li>• S5 离线期间摘要条（可收起）</li>
-                  <li>• 单行账户条 + Persona D 账号切换入口</li>
-                  <li>• 仅 2 张卡：风险哨兵（缓冲主显）+ AI 复盘（演示标）</li>
-                </ul>
-              </div>
-              <div className="rounded-[16px] bg-[#F8F9FA] border border-[#E9ECF0] p-4 space-y-2">
-                <div className="text-[13px] font-bold text-[#0F1319]">L2 · 三个专项二级页</div>
-                <ul className="text-[12.5px] text-[#3B4452] space-y-1">
-                  <li>• 绑定页：定心卡前置 → 券商标签 → 3 步绑定 + 锁态 OCR</li>
-                  <li>• 哨兵页：推送直达落点；未确认红警强制三要素全屏</li>
-                  <li>• 复盘页：结论先行 → 可点标签证据 → 4 指标 → 锁态时间线</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          <div className="m3-card rounded-[20px] p-5 space-y-3">
-            <h2 className="typo-card-title text-[#0F1319]">
-              {lang === 'zh' ? '导航路径、推送落点与红色返回拦截' : 'Navigation Paths, Push Landing & Red Back-Guard'}
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-[13px]">
-              <div className="rounded-[14px] border border-[#DADCE0] p-3.5 space-y-1">
-                <div className="font-bold text-[#0F1319] flex items-center gap-1.5">
-                  <ArrowRight className="w-4 h-4 text-[#1A73E8]" strokeWidth={1.75} />
-                  <span>{lang === 'zh' ? '推送点击落点' : 'Push Landing'}</span>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-[13px] pt-1">
+              <div className="rounded-[var(--kc-r-md)] border border-[var(--kc-line)] p-3.5 space-y-1">
+                <div className="font-bold text-[var(--kc-ink)] flex items-center gap-1.5">
+                  <ArrowRight className="w-4 h-4 text-[var(--kc-primary)]" strokeWidth={1.75} />
+                  <span>{lang === 'zh' ? '推送直达' : 'Push Landing'}</span>
                 </div>
-                <p className="text-[#3B4452]">
-                  {lang === 'zh' ? '直达 Sentinel 风险哨兵详情页，跳过首页减少 1 次点击。' : 'Lands directly on Risk Sentinel.'}
-                </p>
+                <p className="text-[var(--kc-ink-2)]">直达 Sentinel（含 ?detail=1 逐笔持仓）。</p>
               </div>
-              <div className="rounded-[14px] border border-[#DADCE0] p-3.5 space-y-1">
-                <div className="font-bold text-[#0F1319] flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#188038]" strokeWidth={1.75} />
-                  <span>{lang === 'zh' ? '绿/紫正常返回' : 'Normal Back'}</span>
+              <div className="rounded-[var(--kc-r-md)] border border-[var(--kc-line)] p-3.5 space-y-1">
+                <div className="font-bold text-[var(--kc-ink)] flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-[var(--kc-ok)]" strokeWidth={1.75} />
+                  <span>{lang === 'zh' ? '正常返回' : 'Normal Back'}</span>
                 </div>
-                <p className="text-[#3B4452]">
-                  {lang === 'zh' ? '左上角返回键直接回到 Home 首页。' : 'Top-left back button returns cleanly to Home.'}
-                </p>
+                <p className="text-[var(--kc-ink-2)]">左上角返回键直接回到 Home。</p>
               </div>
-              <div className="rounded-[14px] border border-[#D93025]/40 bg-[#FCE8E6]/40 p-3.5 space-y-1">
-                <div className="font-bold text-[#D93025] flex items-center gap-1.5">
+              <div className="rounded-[var(--kc-r-md)] border border-[var(--kc-crit)]/40 bg-[var(--kc-crit-bg)]/40 p-3.5 space-y-1">
+                <div className="font-bold text-[var(--kc-crit)] flex items-center gap-1.5">
                   <AlertCircle className="w-4 h-4" strokeWidth={1.75} />
-                  <span>{lang === 'zh' ? '红色未确认返回拦截' : 'Red Back-Intercept'}</span>
+                  <span>{lang === 'zh' ? '红色返回拦截' : 'Red Back-Guard'}</span>
                 </div>
-                <p className="text-[#3B4452]">
-                  {lang === 'zh'
-                    ? '未点「我已知晓」前按返回不会悄悄退出，弹窗确认仅停止提醒不改账户。'
-                    : 'Blocks silent exit until acknowledged; confirms alert-only effect.'}
-                </p>
+                <p className="text-[var(--kc-ink-2)]">未点「我已知晓」前按返回弹出防误退确认。</p>
               </div>
             </div>
           </div>
@@ -264,22 +221,25 @@ export function ArchitectureUxView({lang}: ArchitectureUxViewProps) {
       {section === 'scenarios' && (
         <div className="space-y-3">
           {SCENARIOS.map((s) => (
-            <div key={s.id} className="m3-card rounded-[20px] p-5 space-y-2.5">
-              <div className="typo-card-title text-[#0F1319]">{lang === 'zh' ? s.titleZh : s.titleEn}</div>
-              <div className="text-[13px] text-[#6B7684]">{lang === 'zh' ? s.thoughtZh : s.thoughtEn}</div>
+            <div key={s.id} className="m3-card rounded-[var(--kc-r-xl)] p-5 space-y-2.5">
+              <div className="typo-card-title text-[var(--kc-ink)]">{lang === 'zh' ? s.titleZh : s.titleEn}</div>
+              <div className="text-[13px] text-[var(--kc-ink-3)]">{lang === 'zh' ? s.thoughtZh : s.thoughtEn}</div>
               <div className="flex flex-wrap gap-1.5 pt-0.5">
                 {(lang === 'zh' ? s.answersZh : s.answersEn).map((ans) => (
-                  <span key={ans} className="px-2.5 py-1 rounded-full bg-[#E8F0FE] text-[#1967D2] text-[12px] font-medium">
+                  <span
+                    key={ans}
+                    className="px-2.5 py-1 rounded-full bg-[var(--kc-primary-soft)] text-[var(--kc-primary-ink)] text-[12px] font-medium"
+                  >
                     {ans}
                   </span>
                 ))}
               </div>
-              <div className="text-[13px] text-[#0F1319] pt-1">
-                <span className="font-bold text-[#188038]">{lang === 'zh' ? '采用改法：' : 'Solution: '}</span>
+              <div className="text-[13px] text-[var(--kc-ink)] pt-1">
+                <span className="font-bold text-[var(--kc-ok)]">{lang === 'zh' ? '采用改法：' : 'Solution: '}</span>
                 {lang === 'zh' ? s.fixZh : s.fixEn}
               </div>
-              <div className="text-[12.5px] text-[#6B7684]">
-                <span className="font-semibold">{lang === 'zh' ? '放弃的方案：' : 'Rejected: '}</span>
+              <div className="text-[12.5px] text-[var(--kc-ink-3)]">
+                <span className="font-semibold">{lang === 'zh' ? '放弃方案：' : 'Rejected: '}</span>
                 {lang === 'zh' ? s.rejectedZh : s.rejectedEn}
               </div>
             </div>
@@ -288,10 +248,10 @@ export function ArchitectureUxView({lang}: ArchitectureUxViewProps) {
       )}
 
       {section === 'matrix' && (
-        <div className="m3-card rounded-[20px] p-4 overflow-x-auto">
+        <div className="m3-card rounded-[var(--kc-r-xl)] p-4 overflow-x-auto">
           <table className="w-full min-w-[820px] text-left border-collapse text-[12px]">
             <thead>
-              <tr className="border-b border-[#DADCE0] text-[#6B7684]">
+              <tr className="border-b border-[var(--kc-line)] text-[var(--kc-ink-3)]">
                 <th className="py-2.5 pr-3 font-semibold">页面</th>
                 <th className="py-2.5 pr-3 font-semibold">空 Empty</th>
                 <th className="py-2.5 pr-3 font-semibold">加载 Loading</th>
@@ -303,17 +263,17 @@ export function ArchitectureUxView({lang}: ArchitectureUxViewProps) {
                 <th className="py-2.5 font-semibold">演示 Demo</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E9ECF0] text-[#3B4452]">
+            <tbody className="divide-y divide-[var(--kc-line-soft)] text-[var(--kc-ink-2)]">
               {STATE_MATRIX.map((row) => (
                 <tr key={row.pageEn} className="align-top">
-                  <td className="py-3 pr-3 font-bold text-[#0F1319] whitespace-nowrap">
+                  <td className="py-3 pr-3 font-bold text-[var(--kc-ink)] whitespace-nowrap">
                     {lang === 'zh' ? row.pageZh : row.pageEn}
                   </td>
                   <td className="py-3 pr-3">{row.empty}</td>
                   <td className="py-3 pr-3">{row.loading}</td>
                   <td className="py-3 pr-3">{row.data}</td>
-                  <td className="py-3 pr-3 text-[#7A5B00] font-medium">{row.stale}</td>
-                  <td className="py-3 pr-3 text-[#D93025]">{row.error}</td>
+                  <td className="py-3 pr-3 text-[var(--kc-notice-ink)] font-medium">{row.stale}</td>
+                  <td className="py-3 pr-3 text-[var(--kc-crit)]">{row.error}</td>
                   <td className="py-3 pr-3">{row.loggedOut}</td>
                   <td className="py-3 pr-3">{row.locked}</td>
                   <td className="py-3">{row.demo}</td>
@@ -327,31 +287,14 @@ export function ArchitectureUxView({lang}: ArchitectureUxViewProps) {
       {section === 'rationale' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {[
-            {
-              title: lang === 'zh' ? '1. 首页（Home）' : '1. Home',
-              what: lang === 'zh' ? '哨兵卡把「剩余缓冲」放到 28px 主标题，加入 S5 离线摘要条与多账户切换入口。' : 'Made buffer left the 28px hero; added S5 digest & multi-account modal.',
-              stuck: lang === 'zh' ? '原卡点：看到 0–100 分数与盈亏仍要心算离止损差多少；家人多账户容易混淆。' : 'Blocker: Users had to mentally calculate distance from floating PnL.',
-            },
-            {
-              title: lang === 'zh' ? '2. 绑定页（Bind）' : '2. Binding Wizard',
-              what: lang === 'zh' ? '只读定心卡置顶 + 折叠《在哪里找？》+ 4 个常用券商快捷标签自动带出 Server。' : 'Reassurance card first + collapsible guide + broker presets auto-filling server.',
-              stuck: lang === 'zh' ? '原卡点：害怕交交易密码，且不懂填写 Broker Server 名称。' : 'Blocker: Fear of sharing trading password and mistyping server strings.',
-            },
-            {
-              title: lang === 'zh' ? '3. 风险哨兵（Sentinel）' : '3. Risk Sentinel',
-              what: lang === 'zh' ? '未确认红色进克制三要素全屏并拦截返回；stale 禁显「实时」；positions:null 给出明确释义。' : '3-item alert view with back-guard, stale label rules, and null positions explanation.',
-              stuck: lang === 'zh' ? '原卡点：高危时页面信息太杂，且担心点确认按钮会自动平仓。' : 'Blocker: Panic over whether acknowledging would close live trades.',
-            },
-            {
-              title: lang === 'zh' ? '4. AI 复盘（Review）' : '4. Daily Review',
-              what: lang === 'zh' ? '人话结论置顶，情绪单标签可点开具体笔数/时间证据，4 项 KPI 移至下文，逐笔时间线锁态。' : 'Takeaway first, clickable flag evidence, 4 KPIs below, locked timeline.',
-              stuck: lang === 'zh' ? '原卡点：先看 4 个数字只感沮丧，不知具体改哪一步。' : 'Blocker: Raw KPIs without causal explanation gave no actionable insight.',
-            },
+            {title: '1. 首页 Home', desc: '3 秒主显「还剩 $X 缓冲」、S5 离线摘要、多账户隔离弹窗与真 kc_sso 登录。'},
+            {title: '2. 绑定页 Bind', desc: '定心卡前置、券商快捷带出 Server、6 错误码 aria-describedby 锚定输入框。'},
+            {title: '3. 哨兵页 Sentinel', desc: '接入 GET /api/mt5/state?detail=1（20s 间隔）真实逐笔持仓列表，解除持仓锁态。'},
+            {title: '4. 复盘页 Review', desc: '人话结论先行 → 可点标签证据 → 4 指标 → 磨砂锁态逐笔时间线。'},
           ].map((item) => (
-            <div key={item.title} className="m3-card rounded-[20px] p-5 space-y-2">
-              <div className="typo-card-title text-[#0F1319]">{item.title}</div>
-              <p className="typo-body text-[#0F1319]">{item.what}</p>
-              <p className="typo-caption">{item.stuck}</p>
+            <div key={item.title} className="m3-card rounded-[var(--kc-r-xl)] p-5 space-y-2">
+              <div className="typo-card-title text-[var(--kc-ink)]">{item.title}</div>
+              <p className="typo-body text-[var(--kc-ink-2)]">{item.desc}</p>
             </div>
           ))}
         </div>
@@ -359,41 +302,48 @@ export function ArchitectureUxView({lang}: ArchitectureUxViewProps) {
 
       {section === 'copy' && (
         <div className="space-y-4">
-          <div className="m3-card rounded-[20px] p-5 space-y-3">
-            <h2 className="typo-card-title text-[#0F1319]">{lang === 'zh' ? '核心术语表（Glossary）' : 'Glossary'}</h2>
-            <div className="divide-y divide-[#E9ECF0]">
+          <div className="m3-card rounded-[var(--kc-r-xl)] p-5 space-y-3">
+            <h2 className="typo-card-title text-[var(--kc-ink)]">核心术语表（Glossary）</h2>
+            <div className="divide-y divide-[var(--kc-line-soft)]">
               {GLOSSARY.map((g) => (
                 <div key={g.en} className="py-2.5 flex flex-wrap items-baseline justify-between gap-2 text-[13px]">
                   <div>
-                    <span className="font-bold text-[#0F1319]">{g.zh}</span>
-                    <span className="text-[#6B7684] ml-2">({g.en})</span>
+                    <span className="font-bold text-[var(--kc-ink)]">{g.zh}</span>
+                    <span className="text-[var(--kc-ink-3)] ml-2">({g.en})</span>
                   </div>
-                  <span className="text-[#3B4452]">{lang === 'zh' ? g.descZh : g.descEn}</span>
+                  <span className="text-[var(--kc-ink-2)]">{lang === 'zh' ? g.descZh : g.descEn}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="m3-card rounded-[20px] p-5 space-y-3 overflow-x-auto">
-            <h2 className="typo-card-title text-[#0F1319]">
-              {lang === 'zh' ? '中英双语文案表（第二人称 · 说人话）' : 'Bilingual Copy Table'}
-            </h2>
-            <table className="w-full min-w-[600px] text-left border-collapse text-[13px]">
+          <div className="m3-card rounded-[var(--kc-r-xl)] p-5 space-y-3 overflow-x-auto">
+            <h2 className="typo-card-title text-[var(--kc-ink)]">7 语对照文案实时矩阵 (zh / en / ja / ko / vi / th / es)</h2>
+            <table className="w-full min-w-[920px] text-left border-collapse text-[12px]">
               <thead>
-                <tr className="border-b border-[#DADCE0] text-[#6B7684]">
-                  <th className="py-2 pr-3 font-semibold">位置</th>
-                  <th className="py-2 pr-3 font-semibold">中文（ZH）</th>
-                  <th className="py-2 font-semibold">英文（EN）</th>
+                <tr className="border-b border-[var(--kc-line)] text-[var(--kc-ink-3)]">
+                  <th className="py-2 pr-3 font-semibold">语言</th>
+                  <th className="py-2 pr-3 font-semibold">只读定位</th>
+                  <th className="py-2 pr-3 font-semibold">哨兵标题</th>
+                  <th className="py-2 pr-3 font-semibold">红色停止按钮</th>
+                  <th className="py-2 font-semibold">逐笔持仓标题</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E9ECF0] text-[#3B4452]">
-                {COPY_TABLE.map((c) => (
-                  <tr key={c.loc}>
-                    <td className="py-2.5 pr-3 font-semibold text-[#0F1319] whitespace-nowrap">{c.loc}</td>
-                    <td className="py-2.5 pr-3">{c.zh}</td>
-                    <td className="py-2.5">{c.en}</td>
-                  </tr>
-                ))}
+              <tbody className="divide-y divide-[var(--kc-line-soft)] text-[var(--kc-ink-2)]">
+                {SUPPORTED_LANGS.map((l) => {
+                  const c = getCopy(l.code);
+                  return (
+                    <tr key={l.code}>
+                      <td className="py-2.5 pr-3 font-bold text-[var(--kc-ink)] whitespace-nowrap">
+                        {l.code} · {l.label}
+                      </td>
+                      <td className="py-2.5 pr-3">{c.readonlyTitle}</td>
+                      <td className="py-2.5 pr-3">{c.riskSentinel}</td>
+                      <td className="py-2.5 pr-3">{c.redAckBtn}</td>
+                      <td className="py-2.5">{c.positionsTitle}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

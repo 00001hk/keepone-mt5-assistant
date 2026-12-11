@@ -1,0 +1,317 @@
+/* KeepOne · MT5 Assistant — Single Source of Truth Design Tokens (--kc-*)
+ * All hex color literals in the codebase MUST live exclusively in this file.
+ */
+:root {
+  /* Surfaces */
+  --kc-bg: #ffffff;
+  --kc-surface: #ffffff;
+  --kc-surface-2: #f8f9fa;
+  --kc-surface-muted: #f1f3f4;
+
+  /* Borders & Dividers */
+  --kc-line: #dadce0;
+  --kc-line-soft: #e9ecf0;
+
+  /* Ink / Text Hierarchy */
+  --kc-ink: #0f1319;
+  --kc-ink-2: #3b4452;
+  --kc-ink-3: #6b7684;
+  --kc-ink-4: #aeb6c2;
+  --kc-ink-inverse: #ffffff;
+
+  /* Primary Brand */
+  --kc-primary: #1a73e8;
+  --kc-primary-press: #1765cc;
+  --kc-primary-soft: #e8f0fe;
+  --kc-primary-ink: #1967d2;
+  --kc-primary-tint: #d2e3fc;
+
+  /* Tri-Color Risk Semantic */
+  --kc-ok: #188038;
+  --kc-ok-bg: #e6f4ea;
+  --kc-warn: #7c3aed;
+  --kc-warn-bg: #f3e8ff;
+  --kc-crit: #d93025;
+  --kc-crit-press: #b31412;
+  --kc-crit-bg: #fce8e6;
+
+  /* Demo / Notice / Stale Semantic */
+  --kc-notice-bg: #fef7e0;
+  --kc-notice-ink: #7a5b00;
+  --kc-notice-dot: #b06000;
+
+  /* High-Risk Fullscreen & Desk Sentinel Surfaces */
+  --kc-alert-bg: #1f0708;
+  --kc-alert-card: #2c0b0d;
+  --kc-alert-num: #ff6b6b;
+  --kc-alert-ink: #fee2e2;
+  --kc-alert-ink-soft: #fecaca;
+  --kc-alert-tint-1: #f28b82;
+  --kc-alert-tint-2: #c5221f;
+  --kc-alert-tint-3: #a50e0e;
+  --kc-alert-tint-4: #8c1d18;
+  --kc-desk-bg: #000000;
+
+  /* Modal / Overlay Scrim */
+  --kc-scrim: rgba(0, 0, 0, 0.45);
+  --kc-glass-white: rgba(255, 255, 255, 0.6);
+  --kc-glass-header: rgba(255, 255, 255, 0.95);
+  --kc-dark-glass: rgba(255, 255, 255, 0.12);
+  --kc-dark-glass-hover: rgba(255, 255, 255, 0.2);
+
+  /* Google 4-Color Accent (Sensory Logo Only) */
+  --kc-g-blue: #4285f4;
+  --kc-g-red: #ea4335;
+  --kc-g-yellow: #fbbc05;
+  --kc-g-green: #34a853;
+
+  /* Radii */
+  --kc-r-sm: 8px;
+  --kc-r-md: 12px;
+  --kc-r-lg: 16px;
+  --kc-r-xl: 20px;
+
+  /* Elevation Shadows */
+  --kc-el-1: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --kc-el-2: 0 2px 6px rgba(0, 0, 0, 0.06);
+  --kc-el-3: 0 10px 24px rgba(0, 0, 0, 0.06);
+
+  /* Spacing Scale */
+  --kc-s-1: 8px;
+  --kc-s-2: 12px;
+  --kc-s-3: 16px;
+  --kc-s-4: 24px;
+  --kc-s-5: 32px;
+  --kc-s-6: 48px;
+
+  /* Typography */
+  --kc-t-hero: 26px;
+  --kc-t-num: 48px;
+  --kc-t-h1: 20px;
+  --kc-t-h2: 16px;
+  --kc-t-body: 14px;
+  --kc-t-cap: 12.5px;
+
+  /* Motion */
+  --kc-ease: cubic-bezier(0.2, 0, 0, 1);
+  --kc-dur-fast: 90ms;
+  --kc-dur-base: 220ms;
+  --kc-dur-slow: 320ms;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--kc-bg);
+    color: var(--kc-ink);
+    font-family: "Google Sans", "Roboto", "PingFang SC", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--kc-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* 5 Strict Typography Tiers */
+.typo-page-title {
+  font-size: var(--kc-t-hero);
+  line-height: 34px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.typo-card-title {
+  font-size: var(--kc-t-h2);
+  line-height: 24px;
+  font-weight: 700;
+}
+
+.typo-body {
+  font-size: var(--kc-t-body);
+  line-height: 22px;
+  font-weight: 400;
+}
+
+.typo-caption {
+  font-size: var(--kc-t-cap);
+  line-height: 19px;
+  font-weight: 400;
+  color: var(--kc-ink-3);
+}
+
+.typo-score-xl {
+  font-size: var(--kc-t-num);
+  line-height: 54px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 3-Tier Restrained Shadows */
+.m3-shadow-1 {
+  box-shadow: var(--kc-el-1);
+}
+.m3-shadow-2 {
+  box-shadow: var(--kc-el-2);
+}
+.m3-shadow-3 {
+  box-shadow: var(--kc-el-3);
+}
+
+.m3-card {
+  background-color: var(--kc-surface);
+  border: 1px solid var(--kc-line);
+  box-shadow: var(--kc-el-1), var(--kc-el-2);
+}
+
+.m3-card-elevated {
+  background-color: var(--kc-surface);
+  border: 1px solid var(--kc-line);
+  box-shadow: var(--kc-el-1), var(--kc-el-2), var(--kc-el-3);
+}
+
+/* Explanatory Motions Only */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-enter {
+  animation: page-enter var(--kc-dur-base) var(--kc-ease) forwards;
+}
+
+.m3-press {
+  transition: transform var(--kc-dur-fast) var(--kc-ease);
+}
+.m3-press:active {
+  transform: scale(0.985);
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.animate-skeleton {
+  background: linear-gradient(90deg, var(--kc-surface-2) 25%, var(--kc-line-soft) 50%, var(--kc-surface-2) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.2s linear infinite;
+}
+
+@keyframes sensory-idle-breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+}
+
+.animate-sensory-idle {
+  animation: sensory-idle-breathe 2.8s ease-in-out infinite;
+}
+
+@keyframes sensory-scan-ring {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-sensory-scan {
+  animation: sensory-scan-ring 1.4s linear infinite;
+}
+
+@keyframes sensory-alert-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+.animate-sensory-alert {
+  animation: sensory-alert-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes red-screen-breathe {
+  0%, 100% {
+    box-shadow: inset 0 0 0 2px var(--kc-crit);
+  }
+  50% {
+    box-shadow: inset 0 0 0 6px var(--kc-crit);
+  }
+}
+
+.animate-red-breathe {
+  animation: red-screen-breathe 1.6s ease-in-out infinite;
+}
+
+/* Mandatory accessibility & reduced-motion degradation (0ms instant state/color switch) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-page-enter,
+  .animate-skeleton,
+  .animate-sensory-idle,
+  .animate-sensory-scan,
+  .animate-sensory-alert,
+  .animate-red-breathe {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .animate-red-breathe {
+    box-shadow: inset 0 0 0 4px var(--kc-crit) !important;
+  }
+}
+
+.force-reduced-motion *,
+.force-reduced-motion *::before,
+.force-reduced-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+.force-reduced-motion .animate-page-enter,
+.force-reduced-motion .animate-skeleton,
+.force-reduced-motion .animate-sensory-idle,
+.force-reduced-motion .animate-sensory-scan,
+.force-reduced-motion .animate-sensory-alert,
+.force-reduced-motion .animate-red-breathe {
+  animation: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+}
+
+.force-reduced-motion .animate-red-breathe {
+  box-shadow: inset 0 0 0 4px var(--kc-crit) !important;
+}
