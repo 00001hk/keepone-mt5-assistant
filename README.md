@@ -52,4 +52,5 @@ images/  设计参考图（Gemini 生成的助理形象等）
 5. `docs/backend-status.md` — 后端现在真实支持什么、缺什么（每日更新）
 6. `COLLAB.md` — 分支/PR/问题反馈/回归流程
 7. `docs/qa.md` — Studio ↔ 后端问答与每轮优先级
-8. `docs/design-brief-round1.md` — **本轮设计简报：只做界面/交互/美工，数据全用 mock**
+8. `docs/design-brief-round1.md` — 设计简报：界面/交互/美工，数据全用 mock
+9. `docs/architecture-ux-brief.md` — **架构与体验重做：五个场景推演、IA 重构、状态矩阵、交付物**
