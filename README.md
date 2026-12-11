@@ -56,3 +56,5 @@ images/  设计参考图（Gemini 生成的助理形象等）
 9. `docs/architecture-ux-brief.md` — 架构与体验重做：五场景推演、IA 重构、8 状态矩阵
 10. `docs/quality-bar-pro.md` — 交付质量门槛：令牌表、22 组件 7 态、动效表、性能预算、30 条验收
 11. `docs/flutter-brief.md` — **Flutter 原生实现说明书（结果导向，做法自由）**
+12. `docs/reference-darwinex.md` — 参考站解剖：DARWIN 业绩页模块/表格规范/数据契约（我们的框架教科书）
+13. `docs/replica-brief.md` — **高保真复刻模板任务书：组件库 + 三张模板页 + fixtures**
