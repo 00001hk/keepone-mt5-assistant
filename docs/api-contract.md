@@ -71,10 +71,6 @@
 
 ## 4. `GET /api/mt5/state` — 权益与风险（服务端算分）
 
-> `?detail=1`：强制拉一次上游，**返回逐笔持仓 `positions.list[]`**。
-> 两次 detail 之间至少 20 秒（更频繁会退回缓存，结果里 `positions` 为 `null`），
-> 因为上游配额是 per-login 的。默认（不带参数）走 90 秒缓存。
-
 已绑定 `200`：
 
 ```json
@@ -95,15 +91,9 @@
 - 未绑定：`404 { "ok": false, "code": "not_bound" }` → 前端引导去绑定页。
 - `stale: true` 表示这次没刷新成功（上游限流/超时/凭据缺失），数值是上次成功的结果，
   可继续展示但**不要显示"实时"字样**；`code` 会给原因（`rate_limited` / `no_credentials` / …）。
-- `positions` 在 **90 秒缓存窗口内为 `null`**（省上游配额）；`?detail=1` 或缓存过期时返回对象：
-  ```json
-  { "count": 2, "floating": 41.5,
-    "list": [ { "ticket": 139027441, "symbol": "XAUUSD", "side": "buy", "lots": 0.10,
-                "open": 3412.50, "price": 3418.90, "profit": 64.00, "sl": 3404.20, "tp": 3424.00 } ] }
-  ```
-  前端拿到 `null` 时按"明细暂时未知"处理（显示占位或折叠），**不要渲染成"没有持仓"**。
-- `positions.list` 来自上游，字段为 `ticket/symbol/side/lots/open/price/profit`，可能额外带 `sl/tp`；
-  不要假设一定存在 `sl/tp`。
+- `positions` 在 **90 秒缓存窗口内恒为 `null`**（省上游配额）。要逐笔持仓明细需等
+  `/api/mt5/state?detail=1`（后端在做，见 `backend-status.md`）。前端拿 `null` 时按
+  `positions.count` 缺失处理，不要当成"没有持仓"。
 - 风险分口径（服务端，前端只显示，不要自己算）：
   - `loss_ratio = max(0,-floating) / single_trade_sl_limit`
   - `dd_ratio  = max(0,(balance-equity)/balance) / (8%/100)`
@@ -173,4 +163,3 @@ avg_hold_minutes / over_held / emotional_flags[] / tp_trail_count / tp_trail_not
 - 2026-12-11 · 首版：五个 mt5 接口 + ai 演示路由；失败响应补 `error_code` 别名；`/state` 增加
   `risk_score/risk_level/distance_to_drawdown_pct/single_trade_sl_limit/dynamic_tp_target/drawdown_pct`。
 - 2026-12-11 · 补「可配置项」一节（阈值默认值，前端读接口不要硬编码）。
-- 2026-12-11 · `/state` 支持 `?detail=1` 返回 `positions.list[]`（20 秒最小间隔）；上游已给逐笔字段。

@@ -12,8 +12,8 @@
 ## 一分钟上手（Studio 从这里开始）
 
 ```bash
-git clone https://github.com/00001hk/keepone-mt5-assistant.git
-cd keepone-mt5-assistant
+git clone -b main git@github.com:00001hk/keepone-growth-ops.git
+cd keepone-growth-ops/mt5-assistant
 python3 mock/server.py          # http://127.0.0.1:8787
 ```
 
@@ -51,7 +51,4 @@ images/  设计参考图（Gemini 生成的助理形象等）
 4. `docs/api-contract.md` — **联调唯一依据**：字段、示例、错误码、限流、缓存语义
 5. `docs/backend-status.md` — 后端现在真实支持什么、缺什么（每日更新）
 6. `COLLAB.md` — 分支/PR/问题反馈/回归流程
-7. `docs/qa.md` — Studio ↔ 后端问答与每轮优先级
-8. `docs/design-brief-round1.md` — 设计简报：界面/交互/美工，数据全用 mock
-9. `docs/architecture-ux-brief.md` — 架构与体验重做：五个场景推演、IA 重构、状态矩阵
-10. `docs/quality-bar-pro.md` — **交付质量门槛：令牌表、22 组件 7 态、动效时间表、性能预算、30 条验收**
+7. `docs/qa.md` — Studio ↔ 后端问答与每轮优先级（本轮：分支 `studio/ui-round1`、阈值默认值）
