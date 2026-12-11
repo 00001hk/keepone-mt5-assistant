@@ -53,4 +53,5 @@ images/  设计参考图（Gemini 生成的助理形象等）
 6. `COLLAB.md` — 分支/PR/问题反馈/回归流程
 7. `docs/qa.md` — Studio ↔ 后端问答与每轮优先级
 8. `docs/design-brief-round1.md` — 设计简报：界面/交互/美工，数据全用 mock
-9. `docs/architecture-ux-brief.md` — **架构与体验重做：五个场景推演、IA 重构、状态矩阵、交付物**
+9. `docs/architecture-ux-brief.md` — 架构与体验重做：五个场景推演、IA 重构、状态矩阵
+10. `docs/quality-bar-pro.md` — **交付质量门槛：令牌表、22 组件 7 态、动效时间表、性能预算、30 条验收**
