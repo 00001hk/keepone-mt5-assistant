@@ -89,14 +89,6 @@ def _validate(body: dict) -> tuple[dict, int]:
     }, 200
 
 
-POSITIONS_SAMPLE = [
-    {"ticket": 139027441, "symbol": "XAUUSD", "side": "buy", "lots": 0.10,
-     "open": 3412.50, "price": 3418.90, "profit": 64.00, "sl": 3404.20, "tp": 3424.00},
-    {"ticket": 139027688, "symbol": "US100", "side": "sell", "lots": 0.02,
-     "open": 21480.0, "price": 21502.5, "profit": -22.50, "sl": 21560.0, "tp": 21340.0},
-]
-
-
 def _profile(force: str | None, base: dict) -> dict:
     """mock 专用：直接造绿/紫/红三种状态。"""
     if force == "red":
@@ -109,7 +101,7 @@ def _profile(force: str | None, base: dict) -> dict:
     eq = bal + float_pnl
     return {**base, "floating": float_pnl,
             "equity": round(eq, 2),
-            "positions": {"count": 2, "floating": float_pnl, "list": POSITIONS_SAMPLE},
+            "positions": {"count": 2, "floating": float_pnl},
             **_risk(bal, eq, float_pnl)}
 
 
@@ -175,24 +167,15 @@ class Handler(BaseHTTPRequestHandler):
             if not binding:
                 return self._json({"ok": False, "code": "not_bound", "error_code": "not_bound"}, 404)
             force = None
-            detail = False
             for kv in query.split("&"):
                 k, _, v = kv.partition("=")
                 if k == "force_profile":
                     force = v
-                if k in ("detail", "detail=1") and v in ("1", "true", ""):
-                    detail = True
-            base = {
+            return self._json(_profile(force, {
                 "ok": True, "stale": False, "login": binding["login"],
-                "server": binding["server"], "currency": "USD", "balance": DEMO_BALANCE,
-                "as_of": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            }
-            if force or detail:
-                return self._json(_profile(force, base))
-            # 缓存窗口内：只给汇总，不给逐笔（与真服务一致）
-            return self._json({**base, "equity": DEMO_BALANCE, "floating": 0,
-                               "positions": None,
-                               **_risk(DEMO_BALANCE, DEMO_BALANCE, 0)})
+                "server": binding["server"], "currency": "USD",
+                "balance": DEMO_BALANCE, "as_of": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            }))
         return self._json({"detail": "not found"}, 404)
 
     def do_POST(self):
@@ -227,7 +210,7 @@ class Handler(BaseHTTPRequestHandler):
             }
             _state[self._cookie()] = binding
             return self._json({"ok": True, "binding": binding,
-                               "account": payload["account"], "positions": {**payload["positions"], "list": []}})
+                               "account": payload["account"], "positions": payload["positions"]})
 
         if path == "/api/mt5/unbind":
             old = _state.pop(self._cookie(), None)
