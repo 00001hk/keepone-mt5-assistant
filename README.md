@@ -51,4 +51,5 @@ images/  设计参考图（Gemini 生成的助理形象等）
 4. `docs/api-contract.md` — **联调唯一依据**：字段、示例、错误码、限流、缓存语义
 5. `docs/backend-status.md` — 后端现在真实支持什么、缺什么（每日更新）
 6. `COLLAB.md` — 分支/PR/问题反馈/回归流程
-7. `docs/qa.md` — Studio ↔ 后端问答与每轮优先级（本轮：分支 `studio/ui-round1`、阈值默认值）
+7. `docs/qa.md` — Studio ↔ 后端问答与每轮优先级
+8. `docs/design-brief-round1.md` — **本轮设计简报：只做界面/交互/美工，数据全用 mock**
