@@ -1,8 +1,11 @@
 # Studio 从这里开始（5 分钟）
 
-1. 拿包（两条路，内容一样）：
-   - `git clone https://github.com/00001hk/keepone-growth-ops.git` → `mt5-assistant/`
-   - 或直接下载：https://00001.hk/brand/docs/KeepOne-MT5-Assistant-Studio-Package.zip
+1. 拿包（这个仓库就是包本身，根目录即内容）：
+   ```bash
+   git clone https://github.com/00001hk/keepone-mt5-assistant.git
+   cd keepone-mt5-assistant
+   ```
+   备用下载：https://00001.hk/brand/docs/KeepOne-MT5-Assistant-Studio-Package.zip
 2. 跑 mock：
    ```bash
    cd mt5-assistant && python3 mock/server.py     # http://127.0.0.1:8787

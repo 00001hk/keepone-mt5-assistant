@@ -12,8 +12,8 @@
 ## 一分钟上手（Studio 从这里开始）
 
 ```bash
-git clone -b main git@github.com:00001hk/keepone-growth-ops.git
-cd keepone-growth-ops/mt5-assistant
+git clone https://github.com/00001hk/keepone-mt5-assistant.git
+cd keepone-mt5-assistant
 python3 mock/server.py          # http://127.0.0.1:8787
 ```
 
