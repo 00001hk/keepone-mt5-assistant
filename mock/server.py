@@ -156,6 +156,11 @@ class Handler(BaseHTTPRequestHandler):
         if not _auth(self.headers):
             return self._unauthorized()
         binding = _state.get(self._cookie())
+        if path == "/api/auth/session":
+            if not _auth(self.headers):
+                return self._json({"authenticated": False, "user": None})
+            return self._json({"authenticated": True,
+                               "user": {"email": "studio-demo@keepone.win", "session": "mock-kc_sso"}})
         if path == "/api/mt5/binding":
             return self._json({"ok": True, "binding": binding})
         if path == "/api/mt5/state":
@@ -175,9 +180,16 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = self.path.partition("?")[0]
+        body = self._body()
+        # 登录相关不需要登录态（仅 mock）
+        if path == "/api/auth/demo-login":
+            email = str(body.get("email") or "studio-demo@keepone.win")
+            return self._json({"ok": True, "email": email}, 200,
+                              {"Set-Cookie": "kc_sso=mock-demo; Path=/; SameSite=Lax"})
+        if path == "/api/auth/logout":
+            return self._json({"ok": True})
         if not _auth(self.headers):
             return self._unauthorized()
-        body = self._body()
 
         if path == "/api/mt5/test":
             payload, status = _validate(body)
