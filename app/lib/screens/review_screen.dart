@@ -188,33 +188,54 @@ class _ReviewScreenState extends State<ReviewScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-              childAspectRatio: 2.1,
-              children: [
-                _KpiCard(
-                  label: s.reviewTrades,
-                  value: '${summary.tradeCount}',
-                ),
-                _KpiCard(
-                  label: s.reviewNetPnl,
-                  value: formatSignedCurrency(summary.netPnl, currency: currency),
-                  valueColor: summary.netPnl < 0 ? t.crit : t.ok,
-                ),
-                _KpiCard(
-                  label: s.reviewMaxLoss,
-                  value: formatCurrency(summary.maxSingleLoss, currency: currency),
-                  valueColor: summary.maxSingleLoss < 0 ? t.crit : t.ink,
-                ),
-                _KpiCard(
-                  label: s.reviewAvgHold,
-                  value: '${summary.avgHoldMinutes}m',
-                ),
-              ],
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _KpiCard(
+                      label: s.reviewTrades,
+                      value: '${summary.tradeCount}',
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _KpiCard(
+                      label: s.reviewNetPnl,
+                      value: formatSignedCurrency(
+                        summary.netPnl,
+                        currency: currency,
+                      ),
+                      valueColor: summary.netPnl < 0 ? t.crit : t.ok,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _KpiCard(
+                      label: s.reviewMaxLoss,
+                      value: formatCurrency(
+                        summary.maxSingleLoss,
+                        currency: currency,
+                      ),
+                      valueColor: summary.maxSingleLoss < 0 ? t.crit : t.ink,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _KpiCard(
+                      label: s.reviewAvgHold,
+                      value: '${summary.avgHoldMinutes}m',
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
           const SizedBox(height: 14),
