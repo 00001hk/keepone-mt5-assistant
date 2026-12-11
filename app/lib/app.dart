@@ -18,9 +18,11 @@ class KeepOneMt5App extends StatelessWidget {
   const KeepOneMt5App({
     super.key,
     required this.controller,
+    this.textScaler,
   });
 
   final AppController controller;
+  final TextScaler? textScaler;
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +43,14 @@ class KeepOneMt5App extends StatelessWidget {
               GlobalWidgetsLocalizations.delegate,
               GlobalCupertinoLocalizations.delegate,
             ],
+            builder: textScaler == null
+                ? null
+                : (ctx, child) {
+                    return MediaQuery(
+                      data: MediaQuery.of(ctx).copyWith(textScaler: textScaler),
+                      child: child ?? const SizedBox.shrink(),
+                    );
+                  },
             home: _buildRoot(context),
           );
         },

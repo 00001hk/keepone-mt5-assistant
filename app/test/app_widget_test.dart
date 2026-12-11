@@ -288,4 +288,69 @@ void main() {
 
     expect(find.text(s.whereGuide), findsOneWidget);
   });
+
+  testWidgets('390x844 with textScaler 1.3 renders all tabs without overflow',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final ctrl = await _bootController(
+      client: _buildFakeBackend(authenticated: true, bound: true),
+      lang: KcLang.en,
+    );
+    addTearDown(ctrl.dispose);
+
+    await tester.pumpWidget(
+      KeepOneMt5App(
+        controller: ctrl,
+        textScaler: const TextScaler.linear(1.3),
+      ),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+
+    final s = KcStrings.of(ctrl.effectiveLang);
+    // 只看当前页最外层的滚动容器：ListView 内的 TextField 也会带 Scrollable，
+    // 不取 .first 会让 drag() 命中多个目标而报 ambiguous。
+    final listScrollable = find
+        .descendant(
+          of: find.byType(ListView).first,
+          matching: find.byType(Scrollable),
+        )
+        .first;
+
+    ctrl.selectTab(AppTab.bind);
+    await tester.pump();
+    await tester.scrollUntilVisible(
+      find.text(s.ocrLockTitle),
+      200,
+      scrollable: listScrollable,
+    );
+    await tester.pump();
+    expect(find.text(s.ocrLockTitle), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    ctrl.selectTab(AppTab.sentinel);
+    await tester.pump();
+    await tester.scrollUntilVisible(
+      find.text(s.pushLockTitle),
+      200,
+      scrollable: listScrollable,
+    );
+    await tester.pump();
+    expect(find.text(s.pushLockTitle), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    ctrl.selectTab(AppTab.review);
+    await tester.pump();
+    await tester.scrollUntilVisible(
+      find.text(s.reviewTimelineLockTitle),
+      200,
+      scrollable: listScrollable,
+    );
+    await tester.pump();
+    expect(find.text(s.reviewTimelineLockTitle), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
